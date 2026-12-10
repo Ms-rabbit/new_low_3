@@ -1,7 +1,12 @@
 /**
   ******************************************************************************
-  * @file    board_config_store.c
-  * @brief   low_3 板级参数双扇区 Flash 持久化实现（基于 plat::storage）
+  * @file      board_config_store.c
+  * @brief     板级参数双扇区 Ping-Pong Flash 持久化实现
+  * @version   v1.0.0
+  * @date      2026-12-10
+  * @details   通过注入 StorageHwOps_t 硬件操作表解耦底层芯片 Flash 驱动，
+  *            支持 STM32G4 实机运行与 PC 宿主机模拟 Flash 回归测试。
+  * @attention 调用 Save 接口前需确保传入的 sector_size 与物理 Flash 页大小一致。
   ******************************************************************************
   */
 

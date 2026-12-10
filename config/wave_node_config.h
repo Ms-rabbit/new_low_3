@@ -1,3 +1,18 @@
+/**
+  ******************************************************************************
+  * @file      wave_node_config.h
+  * @brief     侧摆指节点板（STM32G431, ID 4~5）Flash Page 62 独立配置接口
+  * @version   v1.0.0
+  * @date      2026-12-10
+  * @details   管理侧摆指节点的 CAN 设备 ID、左右镜像电机方向极性（motor_dir_invert）
+  *            及相对角度符号（angle_sign），固化于片内 Flash Page 62（0x0801F000，2KB）：
+  *            - 上电调用 WaveNodeConfig_Init() 自动加载并校验 CRC32；
+  *            - 运行期各模块通过全局只读指针 g_wave_cfg 读取生效参数；
+  *            - OTA 升级仅擦写 App 区（Page 8~60），Page 62 配置永久保留。
+  * @attention 严禁与 Page 63（0x0801F800 霍尔零点标定页）混用地址；
+  *            严禁在中断（ISR）中调用写入/重置接口。
+  ******************************************************************************
+  */
 #ifndef __WAVE_NODE_CONFIG_H__
 #define __WAVE_NODE_CONFIG_H__
 

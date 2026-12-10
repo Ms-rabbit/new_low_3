@@ -1,7 +1,14 @@
 /**
   ******************************************************************************
-  * @file    board_config_store.h
-  * @brief   low_3 板级参数出厂默认表与双扇区 Flash 持久化接口（基于 plat::storage）
+  * @file      board_config_store.h
+  * @brief     板级参数出厂默认查询与双扇区 Flash 安全持久化对外接口
+  * @version   v1.0.0
+  * @date      2026-12-10
+  * @details   基于 plat::storage 双副本 Ping-Pong 块存储引擎实现板级配置掉电保存：
+  *            1. 写入自带 CRC32 校验与 64-bit 提交标记，抗写入中途掉电损坏；
+  *            2. 内置等值写入去重，减少片内 Flash 擦写磨损；
+  *            3. 空白 Flash 自动回退至出厂默认参数表，无需人工干预。
+  * @attention 严禁在中断服务函数（ISR）中调用 Load / Save 接口。
   ******************************************************************************
   */
 #ifndef LOW3_CONFIG_BOARD_CONFIG_STORE_H
