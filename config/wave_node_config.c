@@ -93,6 +93,12 @@ static uint8_t is_cfg_valid(const WaveNodeConfig_t *cfg)
     return 1U;
 }
 
+/**
+  * @brief  按节点编号（4/5）获取侧摆指出厂默认配置指针
+  * @note   仅返回静态常量表指针，不触发 Flash 读写。
+  * @param  node_id: 节点编号（4=侧摆指4, 5=侧摆指5）
+  * @retval 指向出厂默认配置的只读指针；编号非法返回 NULL
+  */
 const WaveNodeConfig_t *WaveNodeConfig_GetDefaultById(uint8_t node_id)
 {
     if (node_id == 4U) {
@@ -104,6 +110,12 @@ const WaveNodeConfig_t *WaveNodeConfig_GetDefaultById(uint8_t node_id)
     return NULL;
 }
 
+/**
+  * @brief  将侧摆指节点配置写入 STM32G431 Flash Page 62 并刷新 g_wave_cfg
+  * @note   前台阻塞擦写（擦除 2KB Page 62 + 8 字节对齐双字编程），不可在 ISR 中调用。
+  * @param  new_cfg: 待固化的配置结构体指针（非空）
+  * @retval  0: 成功；-1: 空指针；-2: 擦除失败；-3: 编程失败
+  */
 int WaveNodeConfig_SaveToFlash(const WaveNodeConfig_t *new_cfg)
 {
     if (new_cfg == NULL) {
@@ -155,6 +167,10 @@ int WaveNodeConfig_SaveToFlash(const WaveNodeConfig_t *new_cfg)
     return 0;
 }
 
+/**
+  * @brief  恢复当前编译宏 WAVE_DEFAULT_NODE_ID 对应的出厂默认配置并写入 Flash Page 62
+  * @retval 0: 成功；非 0: Flash 擦写失败
+  */
 int WaveNodeConfig_ResetToDefault(void)
 {
     const WaveNodeConfig_t *def = WaveNodeConfig_GetDefaultById((uint8_t)WAVE_DEFAULT_NODE_ID);
@@ -164,6 +180,12 @@ int WaveNodeConfig_ResetToDefault(void)
     return WaveNodeConfig_SaveToFlash(def);
 }
 
+/**
+  * @brief  侧摆指节点配置上电初始化（在 main.c 外设就绪后、CAN/App 初始化前调用）
+  * @note   优先读取 Flash Page 62；仅当空白/CRC 校验失败或开启 WAVE_CFG_FORCE_OVERWRITE 时
+  *         回退到出厂默认表并回写 Flash，确保 OTA 升级后节点 ID 与镜像方向不丢失。
+  * @retval None
+  */
 void WaveNodeConfig_Init(void)
 {
     WaveNodeConfig_t flash_cfg;

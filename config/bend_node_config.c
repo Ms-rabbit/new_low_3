@@ -126,6 +126,12 @@ static uint8_t is_cfg_valid(const BendNodeConfig_t *cfg)
     return 1U;
 }
 
+/**
+  * @brief  按节点编号（1/2/3）获取弯曲指出厂默认配置指针
+  * @note   仅返回静态常量表指针，不触发 Flash 读写。
+  * @param  node_id: 节点编号（1=弯曲指1, 2=弯曲指2, 3=弯曲指3）
+  * @retval 指向出厂默认配置的只读指针；编号非法返回 NULL
+  */
 const BendNodeConfig_t *BendNodeConfig_GetDefaultById(uint8_t node_id)
 {
     if (node_id >= 1U && node_id <= 3U) {
@@ -134,6 +140,12 @@ const BendNodeConfig_t *BendNodeConfig_GetDefaultById(uint8_t node_id)
     return NULL;
 }
 
+/**
+  * @brief  将弯曲指节点配置写入 STM32G431 Flash Page 62 并刷新 g_bend_cfg
+  * @note   前台阻塞擦写（擦除 2KB Page 62 + 8 字节对齐双字编程），不可在 ISR 中调用。
+  * @param  new_cfg: 待固化的配置结构体指针（非空）
+  * @retval  0: 成功；-1: 空指针；-2: 擦除失败；-3: 编程失败
+  */
 int BendNodeConfig_SaveToFlash(const BendNodeConfig_t *new_cfg)
 {
     if (new_cfg == NULL) {
@@ -184,6 +196,10 @@ int BendNodeConfig_SaveToFlash(const BendNodeConfig_t *new_cfg)
     return 0;
 }
 
+/**
+  * @brief  恢复当前编译宏 BEND_DEFAULT_NODE_ID 对应的出厂默认配置并写入 Flash Page 62
+  * @retval 0: 成功；非 0: Flash 擦写失败
+  */
 int BendNodeConfig_ResetToDefault(void)
 {
     const BendNodeConfig_t *def = BendNodeConfig_GetDefaultById((uint8_t)BEND_DEFAULT_NODE_ID);
@@ -193,6 +209,12 @@ int BendNodeConfig_ResetToDefault(void)
     return BendNodeConfig_SaveToFlash(def);
 }
 
+/**
+  * @brief  弯曲指节点配置上电初始化（在 main.c 外设就绪后、CAN/App 初始化前调用）
+  * @note   优先读取 Flash Page 62；仅当空白/CRC 校验失败或开启 BEND_CFG_FORCE_OVERWRITE 时
+  *         回退到出厂默认表并回写 Flash，确保 OTA 升级后节点 ID 与标定参数不丢失。
+  * @retval None
+  */
 void BendNodeConfig_Init(void)
 {
     BendNodeConfig_t flash_cfg;

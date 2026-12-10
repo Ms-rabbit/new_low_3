@@ -44,17 +44,43 @@ typedef struct {
 /* 全局只读配置指针，供 can_app / motor 等模块访问 */
 extern const WaveNodeConfig_t *g_wave_cfg;
 
-/* 上电加载配置 (优先读 Flash Page 62，无效时自动加载当前 Target 默认配置并写入 Flash) */
+/**
+  * @brief  上电初始化并加载侧摆指节点独立配置（Flash Page 62 -> 运行时全局指针 g_wave_cfg）
+  * @note   用法：在 app/wave/main.c 外设初始化后、CAN_App_Init() 与 WaveApp_Bridge_Init() 之前调用一次。
+  *         - 若 Flash Page 62 已有合法配置（魔数/版本/方向极性/CRC32 均通过），直接加载；
+  *         - 若为空白片或校验失败（或开启 WAVE_CFG_FORCE_OVERWRITE=1），自动加载 WAVE_DEFAULT_NODE_ID
+  *           （4 或 5）对应的镜像方向与 CAN ID 出厂默认值并固化到 Flash Page 62。
+  * @retval None
+  */
 void WaveNodeConfig_Init(void);
 
-/* 将指定配置写入 Flash Page 62 并更新当前运行配置 (供后续 CAN 在线改参调用)
- * 返回值: 0 成功, 非 0 失败 */
+/**
+  * @brief  将新的侧摆指节点配置写入 Flash Page 62，并同步更新内存中的 g_wave_cfg
+  * @note   用法：供上位机/主控 CAN 在线改参或产线写号时调用；自动归一化方向极性并重算 CRC32。
+  *         注意：内部执行 Flash 擦写，严禁在中断（ISR）中调用。
+  * @param  new_cfg: 待写入的新配置结构体指针（非空）
+  * @retval  0: 写入成功并已生效
+  * @retval -1: 参数为空指针
+  * @retval -2: Flash Page 62 擦除失败
+  * @retval -3: Flash 双字编程失败
+  */
 int WaveNodeConfig_SaveToFlash(const WaveNodeConfig_t *new_cfg);
 
-/* 恢复当前 Target 出厂默认配置并写入 Flash Page 62 */
+/**
+  * @brief  恢复当前编译目标（WAVE_DEFAULT_NODE_ID = 4/5）的出厂默认配置并写入 Flash Page 62
+  * @note   用法：在参数误改、恢复出厂设置指令或调试重置时在前台主循环调用。
+  * @retval  0: 恢复并固化成功
+  * @retval 非 0: Flash 擦写失败（同 WaveNodeConfig_SaveToFlash）
+  */
 int WaveNodeConfig_ResetToDefault(void);
 
-/* 获取指定节点编号 (4/5) 的出厂默认配置指针，无效编号返回 NULL */
+/**
+  * @brief  按节点编号查询侧摆指出厂默认配置表（只读，驻留 Flash .rodata）
+  * @note   用法：用于参数比对或恢复默认（ID4 与 ID5 的 motor_dir_invert、angle_sign 互为镜像）。
+  * @param  node_id: 侧摆指节点编号（仅支持 4 / 5）
+  * @retval 非 NULL: 对应节点的只读默认配置指针
+  * @retval NULL:    node_id 不是 4 或 5
+  */
 const WaveNodeConfig_t *WaveNodeConfig_GetDefaultById(uint8_t node_id);
 
 #endif /* __WAVE_NODE_CONFIG_H__ */
