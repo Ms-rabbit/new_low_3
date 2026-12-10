@@ -28,6 +28,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "wave_node_config.h"
+#include "wave_app_bridge.h"
 #include "ota_shared.h"
 #include "temperature.h"
 #include "hall.h"
@@ -87,8 +88,12 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-  /* 重定位中断向量表至 Finger App 分区起始地址 (0x08004000) */
-  SCB->VTOR = APP_FLASH_ADDR;
+  /* 根据编译模式设置中断向量表基址：OTA App 偏移至 0x08004000，Standalone 位于 0x08000000 */
+#ifdef VECT_TAB_OFFSET
+  SCB->VTOR = FLASH_BASE | VECT_TAB_OFFSET;
+#else
+  SCB->VTOR = FLASH_BASE;
+#endif
   __enable_irq();
   /* USER CODE END 1 */
 
@@ -125,6 +130,7 @@ int main(void)
 	
   // 优先加载节点独立配置 (Flash Page 62 / 默认表)，确保 CAN ID 与方向极性就绪
   WaveNodeConfig_Init();
+  WaveApp_Bridge_Init(g_wave_cfg->can_device_id);
 
 	hall_init();
   
@@ -210,6 +216,7 @@ int main(void)
           tick_1ms = current_tick;
           hall_angle = hall_read_angle();
           Temperature_Update(temperature); // 实时执行卡尔曼滤波
+          (void)WaveApp_Bridge_Step1kHz(hall_angle, temperature);
           /* BR-GL-063: 检测到霍尔断线/无反馈/数据异常时，瞬时主动上报对应故障码 */
           if (g_hall_fault_status != HALL_FAULT_NONE)
           {

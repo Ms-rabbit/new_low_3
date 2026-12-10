@@ -1,7 +1,8 @@
 /*!
     \file       low3_fault_codes.h
     \brief      low_3 全局错误码（3.12）与故障码（3.14）统一枚举（纯 C11，零 HAL 依赖）
-    \details    从原 low_master/Core/Inc/fault_error.h 迁入，供主控、弯曲指、侧摆指共用。
+    \details    对齐 hand_low3_fw modules/low3-protocol/include/low3/fault_codes.h，
+                供主控、弯曲指、侧摆指、Bootloader 与上位机共用。
 */
 #ifndef LOW3_PROTOCOL_FAULT_CODES_H
 #define LOW3_PROTOCOL_FAULT_CODES_H
@@ -27,6 +28,7 @@ typedef enum {
     LOW3_ERR_MODE_CONFLICT      = 0x0201U,
     LOW3_ERR_DEVICE_LOCKED      = 0x0202U,
     LOW3_ERR_HW_EMERGENCY_STOP  = 0x0203U,
+    LOW3_ERR_NOT_IN_OTA_MODE    = 0x0204U,
     LOW3_ERR_MOTOR_OVER_CURRENT = 0x0301U,
     LOW3_ERR_MOTOR_TEMP_OVER    = 0x0302U,
     LOW3_ERR_MOTOR_TEMP_WARN    = 0x0303U,
@@ -41,10 +43,17 @@ typedef enum {
     LOW3_ERR_CAN_BUS_OFF        = 0x0601U,
     LOW3_ERR_CMD_TIMEOUT        = 0x0602U,
     LOW3_ERR_CRC_CHECK_FAIL     = 0x0603U,
+    LOW3_ERR_OTA_HW_MISMATCH    = 0x0701U,
     LOW3_ERR_OTA_CRC_FAIL       = 0x0702U,
     LOW3_ERR_OTA_FLASH_WRITE    = 0x0703U,
+    LOW3_ERR_OTA_BOOT_ROLLBACK  = 0x0704U,
+    LOW3_ERR_OTA_NOT_ALLOW      = 0x0705U,
+    LOW3_ERR_OTA_SIZE_INVALID   = 0x0706U,
     LOW3_ERR_FLASH_READ_WRITE   = 0x0801U
 } Low3_GlobalErrorCode_t;
+
+/* 兼容 hand_low3_fw modules/low3-protocol 的类型别名 */
+typedef Low3_GlobalErrorCode_t Low3_ErrorCode_t;
 
 typedef enum {
     LOW3_FAULT_NONE             = 0x0000U,

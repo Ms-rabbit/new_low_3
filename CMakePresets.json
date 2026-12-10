@@ -8,7 +8,7 @@
   "configurePresets": [
     {
       "name": "host-mingw",
-      "displayName": "Host PC Build & Tests (MinGW GCC)",
+      "displayName": "PC Host Unit Tests (MinGW GCC + GoogleTest)",
       "generator": "MinGW Makefiles",
       "binaryDir": "${sourceDir}/build/host-mingw",
       "cacheVariables": {
@@ -16,11 +16,21 @@
       }
     },
     {
-      "name": "arm-cortex-m4f",
-      "displayName": "STM32G4 Cortex-M4F Cross-Compile (arm-none-eabi-gcc/g++)",
+      "name": "arm-debug",
+      "displayName": "STM32G4 Debug (-O0 -g3, Cortex-M4F)",
       "generator": "MinGW Makefiles",
       "toolchainFile": "${sourceDir}/target/arm-cortex-m4f.cmake",
-      "binaryDir": "${sourceDir}/build/arm-cortex-m4f",
+      "binaryDir": "${sourceDir}/build/arm-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "arm-release",
+      "displayName": "STM32G4 Release (-O2, Cortex-M4F)",
+      "generator": "MinGW Makefiles",
+      "toolchainFile": "${sourceDir}/target/arm-cortex-m4f.cmake",
+      "binaryDir": "${sourceDir}/build/arm-release",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
@@ -29,11 +39,18 @@
   "buildPresets": [
     {
       "name": "host-mingw",
-      "configurePreset": "host-mingw"
+      "configurePreset": "host-mingw",
+      "jobs": 8
     },
     {
-      "name": "arm-cortex-m4f",
-      "configurePreset": "arm-cortex-m4f"
+      "name": "arm-debug",
+      "configurePreset": "arm-debug",
+      "jobs": 8
+    },
+    {
+      "name": "arm-release",
+      "configurePreset": "arm-release",
+      "jobs": 8
     }
   ],
   "testPresets": [

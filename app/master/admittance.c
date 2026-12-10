@@ -8,6 +8,7 @@
   */
 
 #include "admittance.h"
+#include "master_app_bridge.h"
 #include "protocol.h"
 #include <math.h>
 
@@ -51,6 +52,7 @@ void Adm_Reset(uint8_t joint_idx, uint32_t now_ms)
     s_adm[joint_idx].a = 0.0f;
     s_adm[joint_idx].f_filt = 0.0f;
     s_adm[joint_idx].last_tick = now_ms;
+    MasterApp_Bridge_ResetAdmittance(joint_idx, now_ms);
 }
 
 /**
@@ -68,6 +70,7 @@ void Adm_Freeze(uint8_t joint_idx, uint32_t now_ms)
     s_adm[joint_idx].v = 0.0f;
     s_adm[joint_idx].a = 0.0f;
     s_adm[joint_idx].last_tick = now_ms;
+    MasterApp_Bridge_FreezeAdmittance(joint_idx, now_ms);
 }
 
 /**
@@ -158,6 +161,7 @@ float Adm_Step(uint8_t joint_idx, float f_meas, float f_ref, uint32_t now_ms)
         if (s->v > 0.0f) s->v = 0.0f; /* 撞退让上限时清空外推速度 */
     }
 
+    (void)MasterApp_Bridge_StepAdmittance(joint_idx, f_meas, f_ref, now_ms);
     return s->x;
 }
 

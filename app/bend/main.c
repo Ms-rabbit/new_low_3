@@ -30,6 +30,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "bend_node_config.h"
+#include "bend_app_bridge.h"
 #include "ota_shared.h"
 #include "strains.h"
 #include "kth7823.h"
@@ -91,8 +92,12 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-  /* 重定位中断向量表至 Finger App 分区起始地址 (0x08004000) */
-  SCB->VTOR = APP_FLASH_ADDR;
+  /* 根据编译模式设置中断向量表基址：OTA App 偏移至 0x08004000，Standalone 位于 0x08000000 */
+#ifdef VECT_TAB_OFFSET
+  SCB->VTOR = FLASH_BASE | VECT_TAB_OFFSET;
+#else
+  SCB->VTOR = FLASH_BASE;
+#endif
   __enable_irq();
   /* USER CODE END 1 */
 
@@ -160,6 +165,7 @@ int main(void)
 
   /* 优先加载节点独立配置 (Flash Page 62 / 默认表)，确保 CAN ID、电机与传感器参数就绪 */
   BendNodeConfig_Init();
+  BendApp_Bridge_Init(g_bend_cfg->can_device_id);
 
   /* 启动 FDCAN 通信，确保硬件自检与故障具备对外传输链路 */
   kth7823_read_flash_offset();
@@ -260,6 +266,8 @@ int main(void)
 
 			  /* 从常规通道 DMA 的 adc2_buf 中读取温度 */
 			  Temperature_Update(adc2_buf[0]);
+			  (void)BendApp_Bridge_Step1kHz((uint16_t)g_hall_angle, adc2_buf[0],
+			                                hstrains1.raw_adc_value, hstrains2.raw_adc_value);
 			  
 			  /* 电机控制周期执行 (执行修改后的参数) */
 			  TMC_Motor_Execute_1ms();

@@ -56,10 +56,27 @@ target_link_libraries(low3_control_algo
 )
 
 # -----------------------------------------------------------------------------
+# Layer 3 板级配置默认表与双扇区 Flash 持久化（复用 plat::storage）
+# -----------------------------------------------------------------------------
+add_library(low3_board_config STATIC
+    config/board_defaults.c
+    config/board_config_store.c
+)
+target_link_libraries(low3_board_config
+    PUBLIC
+        low3_config
+        plat::storage
+        plat::base
+    PRIVATE
+        low3_internal_warnings
+)
+
+# -----------------------------------------------------------------------------
 # Layer 3 业务装配库：low_finger_wave（装配 sdk::encoder / sdk::motor / sdk::temperature）
 # -----------------------------------------------------------------------------
 add_library(low3_wave_app STATIC
     app/wave/wave_app.cpp
+    app/wave/wave_app_bridge.cpp
 )
 target_include_directories(low3_wave_app
     PUBLIC
@@ -68,6 +85,7 @@ target_include_directories(low3_wave_app
 target_link_libraries(low3_wave_app
     PUBLIC
         low3_config
+        low3_board_config
         low3_control_algo
         sdk::encoder
         sdk::motor
@@ -80,6 +98,7 @@ target_link_libraries(low3_wave_app
 # Layer 3 业务装配库：low_finger_bend（装配 sdk::encoder / sdk::temperature / 五次 S 曲线）
 add_library(low3_bend_app STATIC
     app/bend/bend_app.cpp
+    app/bend/bend_app_bridge.cpp
 )
 target_include_directories(low3_bend_app
     PUBLIC
@@ -88,6 +107,7 @@ target_include_directories(low3_bend_app
 target_link_libraries(low3_bend_app
     PUBLIC
         low3_config
+        low3_board_config
         low3_control_algo
         sdk::encoder
         sdk::temperature
@@ -99,6 +119,7 @@ target_link_libraries(low3_bend_app
 # Layer 3 业务装配库：low_master（装配 sdk::periph / plat::sync / 3 路导纳控制）
 add_library(low3_master_app STATIC
     app/master/master_app.cpp
+    app/master/master_app_bridge.cpp
 )
 target_include_directories(low3_master_app
     PUBLIC
@@ -125,20 +146,6 @@ target_include_directories(low3_bootloader
 target_link_libraries(low3_bootloader
     PUBLIC
         sdk::boot_record
-        plat::base
-    PRIVATE
-        low3_internal_warnings
-)
-
-# Layer 3 板级配置默认表与双扇区 Flash 持久化（复用 plat::storage）
-add_library(low3_board_config STATIC
-    config/board_defaults.c
-    config/board_config_store.c
-)
-target_link_libraries(low3_board_config
-    PUBLIC
-        low3_config
-        plat::storage
         plat::base
     PRIVATE
         low3_internal_warnings

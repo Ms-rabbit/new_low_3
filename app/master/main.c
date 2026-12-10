@@ -27,6 +27,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "can_app.h"
+#include "master_app_bridge.h"
 #include "ota_shared.h"
 /* USER CODE END Includes */
 
@@ -71,8 +72,12 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-  /* 重定位中断向量表至 App 分区起始地址 (0x08008000) */
-  SCB->VTOR = APP_FLASH_ADDR;
+  /* 根据编译模式设置中断向量表基址：OTA App 偏移至 0x08008000，Standalone 位于 0x08000000 */
+#ifdef VECT_TAB_OFFSET
+  SCB->VTOR = FLASH_BASE | VECT_TAB_OFFSET;
+#else
+  SCB->VTOR = FLASH_BASE;
+#endif
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -96,6 +101,7 @@ int main(void)
   MX_FDCAN2_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
+  MasterApp_Bridge_Init();
   CAN_App_Host_Init();
   MX_USB_Device_Init();
   /* USER CODE END 2 */
