@@ -1,0 +1,42 @@
+# ==============================================================================
+# low_3 板卡应用仓（Layer 3）GitLab CI 流水线模板
+# 对齐 firmware-sdk 与 04_软件规范.docx（运行于项目负责人本地 PC GitLab Runner）
+# ==============================================================================
+
+stages:
+  - check
+  - build
+  - test
+
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+
+# 1. 静态红线 / 格式检查（增量）
+code_quality:
+  stage: check
+  script:
+    - python tools/check_redlines.py
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "main"'
+
+# 2. PC 宿主机单测（GoogleTest / CTest）
+host_unit_tests:
+  stage: test
+  script:
+    - cmake --preset host-mingw
+    - cmake --build --preset host-mingw
+    - ctest --preset host-mingw --output-on-failure
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "main"'
+
+# 3. ARM Cortex-M4F 交叉编译校验（STM32G474 / STM32G431）
+arm_m4f_build:
+  stage: build
+  script:
+    - cmake --preset arm-cortex-m4f
+    - cmake --build --preset arm-cortex-m4f
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "main"'

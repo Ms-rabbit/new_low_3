@@ -1,0 +1,48 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 23,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "host-mingw",
+      "displayName": "Host PC Build & Tests (MinGW GCC)",
+      "generator": "MinGW Makefiles",
+      "binaryDir": "${sourceDir}/build/host-mingw",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    },
+    {
+      "name": "arm-cortex-m4f",
+      "displayName": "STM32G4 Cortex-M4F Cross-Compile (arm-none-eabi-gcc/g++)",
+      "generator": "MinGW Makefiles",
+      "toolchainFile": "${sourceDir}/target/arm-cortex-m4f.cmake",
+      "binaryDir": "${sourceDir}/build/arm-cortex-m4f",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "host-mingw",
+      "configurePreset": "host-mingw"
+    },
+    {
+      "name": "arm-cortex-m4f",
+      "configurePreset": "arm-cortex-m4f"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "host-mingw",
+      "configurePreset": "host-mingw",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

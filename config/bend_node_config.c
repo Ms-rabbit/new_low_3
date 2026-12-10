@@ -1,0 +1,219 @@
+#include "bend_node_config.h"
+#include "main.h"
+#include <stddef.h>
+#include <string.h>
+
+/* 编译期断言: 确保结构体总大小为 8 字节整数倍，适配 STM32G4 双字 Flash 编程 */
+typedef char bend_cfg_size_check[(sizeof(BendNodeConfig_t) % 8U == 0U) ? 1 : -1];
+
+/* ============================================================================
+ * 3 块弯曲指板子的出厂默认参数表 (集中管理全部硬件差异)
+ * ============================================================================ */
+static const BendNodeConfig_t s_default_cfgs[3] = {
+    /* [0] 弯曲指 1 (原 low_finger_bend_1) */
+    {
+        .magic            = BEND_NODE_CFG_MAGIC,
+        .version          = BEND_NODE_CFG_VERSION,
+        .can_device_id    = 0x01U,
+        .reserved0        = 0U,
+        .flux_p           = 689U,
+        .flux_i           = 64U,
+        .torque_p         = 689U,
+        .torque_i         = 64U,
+        .phi_e_offset     = 22500U,
+        .reserved1        = 0U,
+        .strain_ekf_r_def = 29.77f,
+        .strain_ekf_r1    = 29.77f,
+        .strain_ekf_r2    = 43.09f,
+        .reserved2        = 0U,
+        .crc32            = 0U
+    },
+    /* [1] 弯曲指 2 (原 low_finger_bend_2) */
+    {
+        .magic            = BEND_NODE_CFG_MAGIC,
+        .version          = BEND_NODE_CFG_VERSION,
+        .can_device_id    = 0x02U,
+        .reserved0        = 0U,
+        .flux_p           = 682U,
+        .flux_i           = 63U,
+        .torque_p         = 682U,
+        .torque_i         = 63U,
+        .phi_e_offset     = 10500U,
+        .reserved1        = 0U,
+        .strain_ekf_r_def = 18.33f,
+        .strain_ekf_r1    = 0.00f,
+        .strain_ekf_r2    = 18.33f,
+        .reserved2        = 0U,
+        .crc32            = 0U
+    },
+    /* [2] 弯曲指 3 (原 low_finger_bend_3) */
+    {
+        .magic            = BEND_NODE_CFG_MAGIC,
+        .version          = BEND_NODE_CFG_VERSION,
+        .can_device_id    = 0x03U,
+        .reserved0        = 0U,
+        .flux_p           = 676U,
+        .flux_i           = 62U,
+        .torque_p         = 676U,
+        .torque_i         = 62U,
+        .phi_e_offset     = 17500U,
+        .reserved1        = 0U,
+        .strain_ekf_r_def = 14.67f,
+        .strain_ekf_r1    = 14.67f,
+        .strain_ekf_r2    = 12.65f,
+        .reserved2        = 0U,
+        .crc32            = 0U
+    }
+};
+
+/* 当前生效的运行时配置副本 (默认兜底初始化为 ID1，防止初始化前出现空指针访问) */
+static BendNodeConfig_t s_active_cfg = {
+    .magic            = BEND_NODE_CFG_MAGIC,
+    .version          = BEND_NODE_CFG_VERSION,
+    .can_device_id    = 0x01U,
+    .reserved0        = 0U,
+    .flux_p           = 689U,
+    .flux_i           = 64U,
+    .torque_p         = 689U,
+    .torque_i         = 64U,
+    .phi_e_offset     = 22500U,
+    .reserved1        = 0U,
+    .strain_ekf_r_def = 29.77f,
+    .strain_ekf_r1    = 29.77f,
+    .strain_ekf_r2    = 43.09f,
+    .reserved2        = 0U,
+    .crc32            = 0U
+};
+
+const BendNodeConfig_t *g_bend_cfg = &s_active_cfg;
+
+/* 标准 IEEE 802.3 CRC32 计算 (不占查表 RAM) */
+static uint32_t calc_crc32(const uint8_t *data, size_t len)
+{
+    uint32_t crc = 0xFFFFFFFFU;
+    for (size_t i = 0U; i < len; ++i) {
+        crc ^= (uint32_t)data[i];
+        for (uint8_t bit = 0U; bit < 8U; ++bit) {
+            if ((crc & 1U) != 0U) {
+                crc = (crc >> 1U) ^ 0xEDB88320U;
+            } else {
+                crc >>= 1U;
+            }
+        }
+    }
+    return ~crc;
+}
+
+static uint32_t calc_cfg_crc(const BendNodeConfig_t *cfg)
+{
+    return calc_crc32((const uint8_t *)cfg, offsetof(BendNodeConfig_t, crc32));
+}
+
+static uint8_t is_cfg_valid(const BendNodeConfig_t *cfg)
+{
+    if (cfg->magic != BEND_NODE_CFG_MAGIC) {
+        return 0U;
+    }
+    if (cfg->version != BEND_NODE_CFG_VERSION) {
+        return 0U;
+    }
+    if (cfg->can_device_id == 0U || cfg->can_device_id > 0x1FU) {
+        return 0U;
+    }
+    if (cfg->crc32 != calc_cfg_crc(cfg)) {
+        return 0U;
+    }
+    return 1U;
+}
+
+const BendNodeConfig_t *BendNodeConfig_GetDefaultById(uint8_t node_id)
+{
+    if (node_id >= 1U && node_id <= 3U) {
+        return &s_default_cfgs[node_id - 1U];
+    }
+    return NULL;
+}
+
+int BendNodeConfig_SaveToFlash(const BendNodeConfig_t *new_cfg)
+{
+    if (new_cfg == NULL) {
+        return -1;
+    }
+
+    BendNodeConfig_t to_save;
+    memcpy(&to_save, new_cfg, sizeof(BendNodeConfig_t));
+    to_save.magic     = BEND_NODE_CFG_MAGIC;
+    to_save.version   = BEND_NODE_CFG_VERSION;
+    to_save.reserved0 = 0U;
+    to_save.reserved1 = 0U;
+    to_save.reserved2 = 0U;
+    to_save.crc32     = calc_cfg_crc(&to_save);
+
+    HAL_FLASH_Unlock();
+    __HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_ALL_ERRORS);
+
+    FLASH_EraseInitTypeDef erase_init;
+    uint32_t page_error = 0U;
+    erase_init.TypeErase = FLASH_TYPEERASE_PAGES;
+    erase_init.Banks     = FLASH_BANK_1;
+    erase_init.Page      = BEND_NODE_CFG_FLASH_PAGE;
+    erase_init.NbPages   = 1U;
+
+    if (HAL_FLASHEx_Erase(&erase_init, &page_error) != HAL_OK) {
+        HAL_FLASH_Lock();
+        return -2;
+    }
+
+    const uint8_t *raw = (const uint8_t *)&to_save;
+    for (size_t offset = 0U; offset < sizeof(BendNodeConfig_t); offset += 8U) {
+        uint64_t dw = 0ULL;
+        memcpy(&dw, raw + offset, sizeof(uint64_t));
+        if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD,
+                              BEND_NODE_CFG_FLASH_ADDR + (uint32_t)offset,
+                              dw) != HAL_OK) {
+            HAL_FLASH_Lock();
+            return -3;
+        }
+    }
+
+    HAL_FLASH_Lock();
+
+    /* 更新当前内存中的生效配置 */
+    memcpy(&s_active_cfg, &to_save, sizeof(BendNodeConfig_t));
+    g_bend_cfg = &s_active_cfg;
+    return 0;
+}
+
+int BendNodeConfig_ResetToDefault(void)
+{
+    const BendNodeConfig_t *def = BendNodeConfig_GetDefaultById((uint8_t)BEND_DEFAULT_NODE_ID);
+    if (def == NULL) {
+        def = &s_default_cfgs[0];
+    }
+    return BendNodeConfig_SaveToFlash(def);
+}
+
+void BendNodeConfig_Init(void)
+{
+    BendNodeConfig_t flash_cfg;
+    memcpy(&flash_cfg, (const void *)BEND_NODE_CFG_FLASH_ADDR, sizeof(BendNodeConfig_t));
+
+#if (BEND_CFG_FORCE_OVERWRITE == 0U)
+    if (is_cfg_valid(&flash_cfg)) {
+        memcpy(&s_active_cfg, &flash_cfg, sizeof(BendNodeConfig_t));
+        g_bend_cfg = &s_active_cfg;
+        return;
+    }
+#endif
+
+    /* Flash 参数页为空、校验失败或启用强制覆盖：加载当前 Target 默认配置并写入 Flash */
+    const BendNodeConfig_t *def = BendNodeConfig_GetDefaultById((uint8_t)BEND_DEFAULT_NODE_ID);
+    if (def == NULL) {
+        def = &s_default_cfgs[0];
+    }
+    memcpy(&s_active_cfg, def, sizeof(BendNodeConfig_t));
+    s_active_cfg.crc32 = calc_cfg_crc(&s_active_cfg);
+    g_bend_cfg = &s_active_cfg;
+
+    (void)BendNodeConfig_SaveToFlash(&s_active_cfg);
+}

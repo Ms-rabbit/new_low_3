@@ -1,0 +1,86 @@
+# ==============================================================================
+# 仓库卫生规范（对齐 04_软件规范.docx）
+# 仓库仅存纯文本源码与核心配置，禁止构建产物、大文件、办公文档及日志入库
+# ==============================================================================
+
+# 1. CMake / 通用构建产物
+build/
+out/
+dist/
+cmake-build-*/
+
+# 2. Keil MDK-ARM 中间文件与输出目录
+*.o
+*.d
+*.crf
+*.obj
+*.lst
+*.map
+*.hex
+*.bin
+*.axf
+*.elf
+*.htm
+*.lnp
+*.dep
+*.build_log.htm
+*.iex
+*.plg
+*.bak
+*.uvoptx
+*.uvguix.*
+*.uvgui.*
+*.scvd
+DebugConfig/
+RTE/
+
+low_finger_bend/MDK-ARM/Bend_ID*/
+low_finger_bend/MDK-ARM/low_finger_bend/
+low_finger_wave/MDK-ARM/Wave_ID*/
+low_finger_wave/MDK-ARM/low_finger_wave/
+low_finger_boot/MDK-ARM/low_finger_boot/
+low_master/MDK-ARM/low_master/
+low_master_boot/MDK-ARM/low_master_boot/
+
+# 3. STM32CubeMX / IDE / OS 缓存
+.mxproject
+*/.mxproject
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 4. 日志、大文件、压缩包、媒体与办公文档
+*.log
+*.zip
+*.7z
+*.tar
+*.gz
+*.rar
+*.pdf
+*.docx
+*.doc
+*.xlsx
+*.xls
+*.pptx
+*.csv
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.avi
+*.mov
+*.mjb
+
+# 5. Python / 脚本缓存与临时目录
+*.pyc
+__pycache__/
+scratch/
+ota_packages/
+cad_console_release/
+
+# 6. 敏感配置
+.env
+.env.*
+*.key
+*.pem

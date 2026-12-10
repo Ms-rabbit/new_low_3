@@ -1,0 +1,3 @@
+[submodule "modules/sdk"]
+	path = modules/sdk
+	url = http://gitlab.local/chenshanyao/firmware-sdk.git

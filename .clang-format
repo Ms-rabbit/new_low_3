@@ -1,0 +1,31 @@
+# ==============================================================================
+# Firmware SDK 嵌入式 C/C++ 格式配置
+# 基线来源：documentation_standards/templates/.clang-format (STD-COD-EMB-001)
+# 建议工具版本：Clang-Format 15+（若低于 15 请注释掉 InsertBraces 一行）
+# 本地格式化本次改动行：git clang-format origin/master
+# ==============================================================================
+Language: Cpp
+BasedOnStyle: Google
+
+# --- 1. Google 风格基底 + 嵌入式可读性 ---
+UseTab: Never
+IndentWidth: 4
+ContinuationIndentWidth: 4
+ColumnLimit: 100
+BreakBeforeBraces: Attach
+PointerAlignment: Right
+DerivePointerAlignment: false
+
+# --- 2. 对齐 MISRA C 控制流与排版安全（Rule 15.6 等） ---
+InsertBraces: true
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+AllowShortCaseLabelsOnASingleLine: false
+IndentCaseLabels: true
+
+# --- 3. 嵌入式防误伤红线 ---
+SortIncludes: Never
+ReflowComments: false
+AlignConsecutiveMacros: Consecutive
