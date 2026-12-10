@@ -114,7 +114,8 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                         g_node_version_table[node_id].dev_type = RxData[7];
                         memcpy(g_node_version_table[node_id].chip_uid, &RxData[8], 12);
                         memcpy(g_node_version_table[node_id].build_date, &RxData[20], 12);
-                        strncpy(g_node_version_table[node_id].build_time, (char *)&RxData[32], 9);
+                        memcpy(g_node_version_table[node_id].build_time, &RxData[32], 8);
+                        g_node_version_table[node_id].build_time[8] = '\0';
 
                         /* 提取从机 Flash 中固化的真实物理零位 */
                         uint16_t real_offset = (uint16_t)RxData[42] | ((uint16_t)RxData[43] << 8);
@@ -827,8 +828,8 @@ void CAN_GetNodeVersionInfo(uint8_t target_node, void *out_ver_ptr)
             memcpy(out_ver->fw_ver, g_node_version_table[target_node].fw_ver, 3);
             out_ver->dev_type = g_node_version_table[target_node].dev_type;
             memcpy(out_ver->chip_uid, g_node_version_table[target_node].chip_uid, 12);
-            strncpy(out_ver->build_date, g_node_version_table[target_node].build_date, 12);
-            strncpy(out_ver->build_time, g_node_version_table[target_node].build_time, 9);
+            memcpy(out_ver->build_date, g_node_version_table[target_node].build_date, 12);
+            memcpy(out_ver->build_time, g_node_version_table[target_node].build_time, 9);
         }
         else
         {

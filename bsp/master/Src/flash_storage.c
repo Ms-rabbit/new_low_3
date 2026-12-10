@@ -18,7 +18,7 @@
 /* ============================================================
  * 全局运行时参数定义与缺省初值
  * ============================================================ */
-int16_t  g_joint_min_limit_0_01deg[5] = {-11000, -11000, -11000, -500, -500};
+int16_t  g_joint_min_limit_0_01deg[5] = {-10000, -10000, -10000, -500, -500};
 int16_t  g_joint_max_limit_0_01deg[5] = { 3000,   3000,   3000,  9000,  9000};
 uint32_t g_bend_max_velocity          = 1000000;
 uint16_t g_wave_pid_kp                = 120; /* 1.20 */
@@ -97,9 +97,9 @@ void FlashStorage_RestoreDefault(void)
     g_comm_timeout_policy = TIMEOUT_POLICY_HOLD_POSE;
     g_strain_fault_policy = STRAIN_FAULT_POLICY_STOP_FORCE;
 
-    g_joint_min_limit_0_01deg[0] = -11000;
-    g_joint_min_limit_0_01deg[1] = -11000;
-    g_joint_min_limit_0_01deg[2] = -11000;
+    g_joint_min_limit_0_01deg[0] = -10000;
+    g_joint_min_limit_0_01deg[1] = -10000;
+    g_joint_min_limit_0_01deg[2] = -10000;
     g_joint_min_limit_0_01deg[3] = -500;
     g_joint_min_limit_0_01deg[4] = -500;
 

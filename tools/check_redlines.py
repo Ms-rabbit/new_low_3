@@ -3,8 +3,8 @@
 Layer 3 & Firmware SDK 静态红线检查脚本（对齐 04_软件规范.docx 与 架构说明.pptx）
 检查项：
 1. modules/sdk 零芯片寄存器头文件（stm32*/gd32*）与单向依赖（platform 不依赖 sdk/）
-2. Layer 3 新建业务模块（app/*.cpp, app/pid_controller.c, app/quintic_scurve.c,
-   bootloader/, config/board_*, bsp/*_hw.h）禁止运行态堆分配与隐式堆 STL
+2. Layer 3 可测业务模块（app/*/*_app.{hpp,cpp}, config/board_*, bsp/*_hw.h）
+   禁止运行态堆分配与隐式堆 STL、禁止芯片头文件泄漏
 3. 禁止大文件/构建产物/办公文档入库（git ls-files 检查）
 """
 import os

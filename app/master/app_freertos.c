@@ -278,6 +278,7 @@ void StartDefaultTask(void *argument)
 void StartCANRouterTask(void *argument)
 {
   /* USER CODE BEGIN StartCANRouterTask */
+  (void)argument;
   // 1. 初始化协议缓冲区与反馈数据
   Protocol_Init();
   SensorConv_Init();
@@ -869,10 +870,6 @@ void StartCANRouterTask(void *argument)
     if (g_estop_active ||
         (g_FaultErrMgr.active_count > 0 && g_FaultErrMgr.top_fault_level >= FAULT_LEVEL_FATAL) ||
         (g_protect_state != PROTECT_NONE && g_protect_state != PROTECT_OVERLIMIT && g_protect_state != PROTECT_COMM_LOSS)) {
-        uint8_t any_joint_active = 0;
-        for (int i = 0; i < 5; i++) {
-            if (g_joint_enable[i]) any_joint_active = 1;
-        }
         /* 若开启了故障码屏蔽调试模式，反馈置为 0x01 运行态放行测试 (消除使能死锁，单关节直接使能) */
         if (g_fault_override_mask & 0x80U) {
             g_sys_feedback.sys_state = 0x01;
@@ -914,6 +911,7 @@ void StartCANRouterTask(void *argument)
 void StartMotionPlanTask(void *argument)
 {
   /* USER CODE BEGIN StartMotionPlanTask */
+  (void)argument;
   Cmd_Snapshot_t cmd;
   static uint8_t s_estop_prev_active = 0;
   static uint8_t s_comm_hold_inited = 0;
@@ -1401,6 +1399,7 @@ void StartMotionPlanTask(void *argument)
 void StartPumpControlTask(void *argument)
 {
   /* USER CODE BEGIN StartPumpControlTask */
+  (void)argument;
   (void)MasterApp_Bridge_SetFanDuty(100U);
   Cmd_Snapshot_t cmd;
   
@@ -1433,6 +1432,7 @@ void StartPumpControlTask(void *argument)
 void StartRGBTasksk05(void *argument)
 {
   /* USER CODE BEGIN StartRGBTasksk05 */
+  (void)argument;
   /* Infinite loop */
   for(;;)
   {

@@ -150,13 +150,13 @@ extern "C" {
 #define USB_ERR_USB_TIMEOUT          (1U << 15) /* Bit 15: USB 离线超时保护 (>1000ms) */
 
 /* 关节角度软件限位 (单位: 0.01度) */
-#define JOINT_BEND_MIN_LIMIT_0_01DEG   (-11000) /* J1~J3 弯曲关节最小角度: -40.00° */
-#define JOINT_BEND_MAX_LIMIT_0_01DEG   ( 3000) /* J1~J3 弯曲关节最大角度: +90.00° */
-#define JOINT_WAVE_MIN_LIMIT_0_01DEG   (-500)  /* J4~J5 侧摆关节最小角度: -5.00° */
-#define JOINT_WAVE_MAX_LIMIT_0_01DEG   ( 9000) /* J4~J5 侧摆关节最大角度: +90.00° */
+#define JOINT_BEND_MIN_LIMIT_0_01DEG   (-10000) /* J1~J3 弯曲关节最小角度: -100.00° */
+#define JOINT_BEND_MAX_LIMIT_0_01DEG   ( 3000)  /* J1~J3 弯曲关节最大角度: +30.00° */
+#define JOINT_WAVE_MIN_LIMIT_0_01DEG   (-500)   /* J4~J5 侧摆关节最小角度: -5.00° */
+#define JOINT_WAVE_MAX_LIMIT_0_01DEG   ( 9000)  /* J4~J5 侧摆关节最大角度: +90.00° */
 
 /* 关节角度软件限位 (单位: 度, float) */
-#define JOINT_BEND_MIN_LIMIT_DEG       (-110.0f)
+#define JOINT_BEND_MIN_LIMIT_DEG       (-100.0f)
 #define JOINT_BEND_MAX_LIMIT_DEG       ( 30.0f)
 #define JOINT_WAVE_MIN_LIMIT_DEG       (-5.0f)
 #define JOINT_WAVE_MAX_LIMIT_DEG       ( 90.0f)

@@ -690,8 +690,9 @@ static void Process_Command(uint8_t cmd, const uint8_t *payload, uint8_t length)
 
         case CMD_FAULT_SNAPSHOT_READ: {
             /* 3.14.4 & IR-12-005: 上位机调取历史故障快照记录 (故障码、触发时间、温度/力值/角度工况快照) */
-            uint16_t req_idx = (length >= 2) ? ((uint16_t)payload[0] | ((uint16_t)payload[1] << 8))
-                             : ((length >= 1) ? payload[0] : 0U);
+            uint16_t req_idx = (length >= 2U)
+                             ? (uint16_t)((uint16_t)payload[0] | ((uint16_t)payload[1] << 8U))
+                             : ((length >= 1U) ? (uint16_t)payload[0] : (uint16_t)0U);
             Fault_Snapshot_Log_t snap;
             if (!FaultError_GetHistorySnapshot(req_idx, &snap)) {
                 memset(&snap, 0, sizeof(snap));
