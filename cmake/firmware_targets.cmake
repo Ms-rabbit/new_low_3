@@ -123,23 +123,20 @@ target_compile_options(stm32g4_hal_wave PRIVATE ${VENDOR_SUPPRESS_WARNINGS})
 add_library(low_finger_wave_core OBJECT
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/common/ota_flash.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/adc.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/bsp_wave_hw.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/dma.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/fdcan.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/gpio.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/hall.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/motor.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/spi.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/stm32g4xx_hal_msp.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/stm32g4xx_it.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/system_stm32g4xx.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/temperature.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/wave/Src/tim.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/protocol/wave/can_app.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/app/wave/PID.c"
 )
 target_compile_definitions(low_finger_wave_core PRIVATE USE_HAL_DRIVER STM32G431xx)
 target_include_directories(low_finger_wave_core PRIVATE ${WAVE_INCLUDE_DIRS})
-target_link_libraries(low_finger_wave_core PRIVATE sdk::motion plat::base)
+target_link_libraries(low_finger_wave_core PRIVATE low3_wave_app sdk::motion plat::base)
 
 foreach(WAVE_ID 4 5)
     # 1a. Standalone (0x08000000 直烧调试)
@@ -226,27 +223,22 @@ target_compile_options(stm32g4_hal_bend PRIVATE ${VENDOR_SUPPRESS_WARNINGS})
 add_library(low_finger_bend_core OBJECT
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/common/ota_flash.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/adc.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/bsp_bend_hw.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/dac.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/dma.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/fdcan.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/gpio.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/kth7823.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/opamp.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/spi.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/stm32g4xx_hal_msp.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/stm32g4xx_it.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/strains.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/system_stm32g4xx.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/temperature.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/tim.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/TMC6460.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/bend/Src/tmc_contrl.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/protocol/bend/can_app.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/app/bend/PID.c"
 )
 target_compile_definitions(low_finger_bend_core PRIVATE USE_HAL_DRIVER STM32G431xx)
 target_include_directories(low_finger_bend_core PRIVATE ${BEND_INCLUDE_DIRS})
-target_link_libraries(low_finger_bend_core PRIVATE sdk::motion plat::base)
+target_link_libraries(low_finger_bend_core PRIVATE low3_bend_app sdk::motion plat::base)
 
 foreach(BEND_ID 1 2 3)
     # 2a. Standalone (0x08000000 直烧调试)

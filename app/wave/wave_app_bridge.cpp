@@ -1,7 +1,7 @@
 /**
   ******************************************************************************
   * @file    wave_app_bridge.cpp
-  * @brief   low_finger_wave MCU C 入口到 Layer 3 WaveFingerApp (C++) 的零堆桥接实现
+  * @brief   low_finger_wave 全 SDK 业务桥接层实现（零堆静态存储）
   ******************************************************************************
   */
 
@@ -14,87 +14,93 @@
 
 namespace {
 
-struct WaveBridgeCtx {
-    uint16_t raw_hall = 0U;
-    uint16_t raw_temp_adc = 0U;
-    uint8_t last_dir = 0U;
-    uint16_t last_duty = 0U;
-    bool enabled = false;
-};
-
-WaveBridgeCtx g_wave_ctx{};
 alignas(low3::app::WaveFingerApp) uint8_t g_wave_app_storage[sizeof(low3::app::WaveFingerApp)];
 low3::app::WaveFingerApp *g_wave_app = nullptr;
-low3::app::WaveTelemetry g_wave_last_telem{};
-
-Status_t hwReadHallRaw(void *ctx, uint16_t *out_raw) {
-    if (ctx == nullptr || out_raw == nullptr) {
-        return STATUS_ERR_PARAM;
-    }
-    *out_raw = static_cast<WaveBridgeCtx *>(ctx)->raw_hall;
-    return STATUS_OK;
-}
-
-Status_t hwReadTempAdc(void *ctx, uint16_t *out_raw) {
-    if (ctx == nullptr || out_raw == nullptr) {
-        return STATUS_ERR_PARAM;
-    }
-    *out_raw = static_cast<WaveBridgeCtx *>(ctx)->raw_temp_adc;
-    return STATUS_OK;
-}
-
-Status_t hwMotorSetPwm(void *ctx, uint8_t dir, uint16_t duty_permille) {
-    if (ctx == nullptr) {
-        return STATUS_ERR_PARAM;
-    }
-    auto *c = static_cast<WaveBridgeCtx *>(ctx);
-    c->last_dir = dir;
-    c->last_duty = duty_permille;
-    return STATUS_OK;
-}
-
-Status_t hwMotorEnable(void *ctx, bool enable) {
-    if (ctx == nullptr) {
-        return STATUS_ERR_PARAM;
-    }
-    static_cast<WaveBridgeCtx *>(ctx)->enabled = enable;
-    return STATUS_OK;
-}
+low3::app::WaveTelemetry g_last_telem{};
+uint16_t g_zero_offset_lsb = 0U;
 
 }  // namespace
 
 extern "C" {
 
-void WaveApp_Bridge_Init(uint8_t node_id) {
+Status_t WaveApp_Bridge_Init(uint8_t node_id,
+                             const Wave_HwOps_t *hw,
+                             void *hw_ctx,
+                             uint16_t zero_offset_lsb) {
+    if (hw == nullptr) {
+        return STATUS_ERR_PARAM;
+    }
+    g_zero_offset_lsb = zero_offset_lsb;
+    g_last_telem = low3::app::WaveTelemetry{};
+
     Low3_JointBoardConfig_t cfg{};
     const Low3_NodeId_t nid =
         (node_id == 4U || node_id == 5U) ? static_cast<Low3_NodeId_t>(node_id) : LOW3_NODE_WAVE_4;
     (void)Low3_BoardConfig_GetDefault(nid, &cfg);
 
-    Wave_HwOps_t hw{};
-    hw.read_hall_raw = &hwReadHallRaw;
-    hw.read_temp_adc = &hwReadTempAdc;
-    hw.motor_set_output = &hwMotorSetPwm;
-    hw.motor_enable = &hwMotorEnable;
-
-    g_wave_app = new (g_wave_app_storage) low3::app::WaveFingerApp(cfg, hw, &g_wave_ctx);
+    g_wave_app = new (g_wave_app_storage) low3::app::WaveFingerApp(cfg, *hw, hw_ctx);
+    return STATUS_OK;
 }
 
-Status_t WaveApp_Bridge_Step1kHz(uint16_t raw_hall, uint16_t raw_temp_adc) {
+void WaveApp_Bridge_SetTargetAngle(float target_deg) {
+    if (g_wave_app != nullptr) {
+        (void)g_wave_app->setTargetAngleDeg(target_deg);
+    }
+}
+
+void WaveApp_Bridge_SetMotorEnable(bool enable) {
+    if (g_wave_app != nullptr) {
+        (void)g_wave_app->setMotorEnable(enable);
+    }
+}
+
+void WaveApp_Bridge_ClearFaults(void) {
+    if (g_wave_app != nullptr) {
+        g_wave_app->clearFaults();
+    }
+}
+
+void WaveApp_Bridge_SetZeroOffset(uint16_t offset_lsb) {
+    g_zero_offset_lsb = offset_lsb;
+}
+
+uint16_t WaveApp_Bridge_GetZeroOffset(void) {
+    return g_zero_offset_lsb;
+}
+
+Status_t WaveApp_Bridge_Step1kHz(void) {
     if (g_wave_app == nullptr) {
         return STATUS_ERR_PARAM;
     }
-    g_wave_ctx.raw_hall = raw_hall;
-    g_wave_ctx.raw_temp_adc = raw_temp_adc;
-    return g_wave_app->step1kHz(&g_wave_last_telem);
+    return g_wave_app->step1kHz(&g_last_telem);
 }
 
-float WaveApp_Bridge_LastTempDegC(void) {
-    return g_wave_last_telem.temp_deg_c;
+uint16_t WaveApp_Bridge_GetRawAngle(void) {
+    return g_last_telem.raw_angle;
 }
 
-uint8_t WaveApp_Bridge_LastFaultMask(void) {
-    return g_wave_last_telem.hall_fault_mask;
+float WaveApp_Bridge_GetRelAngleDeg(float angle_sign) {
+    const float m_deg = (static_cast<float>(g_last_telem.raw_angle) / 65536.0f) * 360.0f;
+    const float o_deg = (static_cast<float>(g_zero_offset_lsb) / 65536.0f) * 360.0f;
+    float rel = (m_deg - o_deg) * angle_sign;
+    if (rel > 180.0f) {
+        rel -= 360.0f;
+    } else if (rel < -180.0f) {
+        rel += 360.0f;
+    }
+    return rel;
+}
+
+float WaveApp_Bridge_GetTempDegC(void) {
+    return g_last_telem.temp_deg_c;
+}
+
+uint16_t WaveApp_Bridge_GetTempAdc(void) {
+    return g_last_telem.raw_temp_adc;
+}
+
+uint8_t WaveApp_Bridge_GetHallFaultMask(void) {
+    return g_last_telem.hall_fault_mask;
 }
 
 }  // extern "C"

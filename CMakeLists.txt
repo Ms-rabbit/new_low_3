@@ -77,7 +77,7 @@ target_link_libraries(low3_wave_app
         low3_internal_warnings
 )
 
-# Layer 3 业务装配库：low_finger_bend（装配 sdk::encoder / sdk::temperature / sdk::motion）
+# Layer 3 业务装配库：low_finger_bend（装配 sdk::encoder / sdk::strain / sdk::motor / sdk::temperature / sdk::motion）
 add_library(low3_bend_app STATIC
     app/bend/bend_app.cpp
     app/bend/bend_app_bridge.cpp
@@ -92,6 +92,8 @@ target_link_libraries(low3_bend_app
         low3_board_config
         sdk::motion
         sdk::encoder
+        sdk::strain
+        sdk::motor
         sdk::temperature
         plat::base
     PRIVATE
@@ -150,6 +152,7 @@ if(NOT CMAKE_CROSSCOMPILING)
         tests/test_master_app.cpp
         tests/test_board_config_store.cpp
         tests/test_boot_ota.cpp
+        tests/test_bridges_e2e.cpp
     )
     target_link_libraries(test_low3_apps
         PRIVATE
@@ -161,7 +164,7 @@ if(NOT CMAKE_CROSSCOMPILING)
             GTest::gtest_main
     )
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(test_low3_apps PRIVATE -Wall -Wextra -Werror)
+        target_compile_options(test_low3_apps PRIVATE -Wall -Wextra -Werror -fno-rtti)
     endif()
     gtest_discover_tests(test_low3_apps TEST_PREFIX "low3.")
 endif()

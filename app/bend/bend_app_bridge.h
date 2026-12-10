@@ -1,7 +1,13 @@
 /**
   ******************************************************************************
   * @file    bend_app_bridge.h
-  * @brief   low_finger_bend MCU C 入口到 Layer 3 BendFingerApp (C++) 的零堆桥接层
+  * @brief   low_finger_bend 全 SDK 业务桥接层（C11 契约，供 MCU 与 PC 单测共用）
+  * @details 统一装配 Layer 2 组件：
+  *          - sdk::encoder::Kth7823（磁编码器）
+  *          - sdk::temperature::NtcSensor（NTC 温度与三级热保护）
+  *          - sdk::strain::StrainBridge<2>（双路应变片二分调零 + 1D 卡尔曼）
+  *          - sdk::motor::Tmc6460MotorDriver（TMC6460 BLDC FOC 驱动）
+  *          - BendFingerApp（五次 S 曲线位置闭环与安全门控）
   ******************************************************************************
   */
 #ifndef LOW3_APP_BEND_APP_BRIDGE_H
@@ -11,35 +17,64 @@
 #include <stdint.h>
 
 #include "plat/base/status.h"
+#include "sdk/encoder/kth7823_hw.h"
+#include "sdk/motor/tmc6460_hw.h"
+#include "sdk/strain/strain_hw.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/**
-  * @brief  在静态存储区构造 BendFingerApp 并加载板级默认配置
-  * @param  node_id: 弯曲指节点 ID (1..3)
-  */
-void BendApp_Bridge_Init(uint8_t node_id);
+typedef enum {
+    BEND_CMD_MODE_STOP     = 0U,
+    BEND_CMD_MODE_TORQUE   = 1U,
+    BEND_CMD_MODE_VELOCITY = 2U,
+    BEND_CMD_MODE_POSITION = 3U,
+    BEND_CMD_MODE_ZEROING  = 4U
+} BendBridge_MotorMode_t;
 
-/**
-  * @brief  将本周期采样的原始硬件快照喂给 Layer 3 BendFingerApp 并执行 1kHz 步进
-  * @param  raw_kth7823:  KTH7823 16 位原始码值
-  * @param  raw_temp_adc: NTC 温度原始 ADC 值
-  * @param  strain0_adc:  应变片通道 0 原始 ADC 值
-  * @param  strain1_adc:  应变片通道 1 原始 ADC 值
-  * @retval STATUS_OK / STATUS_ERR_FAULT / STATUS_ERR_HARDWARE / STATUS_ERR_RANGE
-  */
-Status_t BendApp_Bridge_Step1kHz(uint16_t raw_kth7823,
-                                 uint16_t raw_temp_adc,
-                                 uint16_t strain0_adc,
-                                 uint16_t strain1_adc);
+typedef struct {
+    const Kth7823HwOps_t *kth_ops;
+    const StrainHwOps_t  *strain_ops;
+    const Tmc6460HwOps_t *tmc_ops;
+    Status_t (*read_temp_adc)(void *ctx, uint16_t *out_raw);
+    uint32_t (*get_tick_ms)(void *ctx);
+    void *hw_ctx;
+} BendBridge_HwBundle_t;
 
-/**
-  * @brief  读取 Layer 3 BendFingerApp 最近一次解算的温度 (°C) 与故障掩码
-  */
-float BendApp_Bridge_LastTempDegC(void);
-uint8_t BendApp_Bridge_LastFaultMask(void);
+/* 初始化并实例化全部 Layer 2/3 组件（零堆分配） */
+Status_t BendApp_Bridge_Init(uint8_t node_id,
+                             const BendBridge_HwBundle_t *hw,
+                             uint16_t zero_offset_lsb);
+
+/* 应变片硬件二分调零与软件去皮 */
+bool BendApp_Bridge_CalibrateStrains(void);
+void BendApp_Bridge_TareStrains(void);
+
+/* 磁编零点偏置与清故障 */
+void     BendApp_Bridge_SetZeroOffset(uint16_t offset_lsb);
+uint16_t BendApp_Bridge_GetZeroOffset(void);
+void     BendApp_Bridge_ClearEncoderFault(void);
+
+/* 电机控制命令入口（CAN 接收中断/主循环调用） */
+void BendApp_Bridge_SetMotorCmd(BendBridge_MotorMode_t mode, float value);
+void BendApp_Bridge_SetDualStageTarget(float base_deg, float mid_deg);
+
+/* 1kHz 周期主步进：采集编码器/应变片/温度 -> 闭环控制 -> 更新遥测 */
+Status_t BendApp_Bridge_Step1kHz(void);
+
+/* 遥测与故障只读查询接口（供 CAN 上报与单测断言） */
+uint16_t BendApp_Bridge_GetRawAngle(void);
+float    BendApp_Bridge_GetAngleDeg(void);
+uint8_t  BendApp_Bridge_GetHallFaultMask(void);
+int16_t  BendApp_Bridge_GetStrainFiltered(uint8_t ch);
+uint16_t BendApp_Bridge_GetStrainZero(uint8_t ch);
+uint8_t  BendApp_Bridge_GetStrainFaultMask(void);
+float    BendApp_Bridge_GetTempDegC(void);
+uint16_t BendApp_Bridge_GetTempAdc(void);
+uint8_t  BendApp_Bridge_GetFingerStage(void);
+float    BendApp_Bridge_GetMidActualDeg(void);
+void     BendApp_Bridge_GetMotorState(int32_t *out_pos, int32_t *out_vel, int32_t *out_tqe);
 
 #ifdef __cplusplus
 }
