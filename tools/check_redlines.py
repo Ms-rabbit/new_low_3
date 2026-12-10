@@ -49,7 +49,7 @@ def check_layer3_redlines():
         "app/bend/bend_app.hpp", "app/bend/bend_app.cpp",
         "app/master/master_app.hpp", "app/master/master_app.cpp",
         "bootloader/boot_ota.h", "bootloader/boot_ota.c",
-        "config/board_config.h", "config/board_defaults.c",
+        "config/board_config.h",
         "config/board_config_store.h", "config/board_config_store.c",
         "bsp/wave_hw.h", "bsp/bend_hw.h", "bsp/master_hw.h",
     ]

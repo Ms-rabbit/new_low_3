@@ -41,7 +41,6 @@ target_include_directories(low3_config
 # Layer 3 板级配置默认表与双扇区 Flash 持久化（复用 plat::storage）
 # -----------------------------------------------------------------------------
 add_library(low3_board_config STATIC
-    config/board_defaults.c
     config/board_config_store.c
 )
 target_link_libraries(low3_board_config
