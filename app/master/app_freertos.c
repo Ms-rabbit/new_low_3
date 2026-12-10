@@ -33,6 +33,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "protocol.h"
+#include "usbd_custom_hid_if.h"
 #include "admittance.h"
 #include "flash_storage.h"
 #include "master_app_bridge.h"
@@ -279,8 +280,9 @@ void StartCANRouterTask(void *argument)
 {
   /* USER CODE BEGIN StartCANRouterTask */
   (void)argument;
-  // 1. 初始化协议缓冲区与反馈数据
+  // 1. 初始化协议缓冲区与反馈数据，并绑定底层 USB CustomHID 逻辑总线
   Protocol_Init();
+  Protocol_BindUsbBus(BspMaster_GetUsbHidBus());
   SensorConv_Init();
   g_sys_feedback.sys_state = 0x00; // 默认停机
   g_sys_feedback.err_code = 0;

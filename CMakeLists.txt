@@ -135,6 +135,7 @@ if(NOT CMAKE_CROSSCOMPILING)
         tests/test_master_app.cpp
         tests/test_board_config_store.cpp
         tests/test_bridges_e2e.cpp
+        tests/test_usb_hid_bus_integration.cpp
     )
     target_link_libraries(test_low3_apps
         PRIVATE
@@ -142,6 +143,7 @@ if(NOT CMAKE_CROSSCOMPILING)
             low3_bend_app
             low3_master_app
             low3_board_config
+            plat::usb_hid_bus
             GTest::gtest_main
     )
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

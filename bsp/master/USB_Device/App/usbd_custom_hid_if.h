@@ -30,7 +30,7 @@
 #include "usbd_customhid.h"
 
 /* USER CODE BEGIN INCLUDE */
-
+#include "plat/bus/usb_hid_bus.h"
 /* USER CODE END INCLUDE */
 
 /** @addtogroup STM32_USB_OTG_DEVICE_LIBRARY
@@ -104,7 +104,8 @@ extern USBD_CUSTOM_HID_ItfTypeDef USBD_CustomHID_fops_FS;
   */
 
 /* USER CODE BEGIN EXPORTED_FUNCTIONS */
-
+/** 获取主控板 USB CustomHID 逻辑总线实例（Layer 1 plat::usb_hid_bus） */
+UsbHidBus_t *BspMaster_GetUsbHidBus(void);
 /* USER CODE END EXPORTED_FUNCTIONS */
 
 /**

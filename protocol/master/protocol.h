@@ -21,6 +21,7 @@ extern "C" {
 #include "stdint.h"
 #include "stddef.h"
 #include "fault_error.h"
+#include "plat/bus/usb_hid_bus.h"
 
 #define PROTOCOL_HEADER_VALUE   0x55AA
 
@@ -347,6 +348,9 @@ typedef struct {
 /** Protocol_Init: 初始化协议层及双缓冲区 */
 void Protocol_Init(void);
 
+/** Protocol_BindUsbBus: 绑定底层 USB CustomHID 逻辑总线（Layer 1 plat::usb_hid_bus） */
+void Protocol_BindUsbBus(UsbHidBus_t *bus);
+
 /** Protocol_ParseBuffer: 喂入原始字节流（在USB中断中调用）*/
 void Protocol_ParseByte(uint8_t data);
 void Protocol_ParseBuffer(uint8_t *buf, uint16_t len);
@@ -367,7 +371,7 @@ void Protocol_GetCmd(Cmd_Snapshot_t *out);
  */
 void Protocol_UpdateFeedback(const Fb_Snapshot_t *snapshot);
 
-/** USB发送底层接口，由 usbd_custom_hid_if.c 实现 */
+/** USB发送底层接口（委托已绑定的 plat::usb_hid_bus 发送 64B HID 报文） */
 void Protocol_SendPacket(uint8_t *data, uint16_t len);
 
 /** 内部接口：在协议解析完成后自动发送状态回包（USB中断上下文调用）*/

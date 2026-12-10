@@ -22,7 +22,7 @@
 #include "usbd_custom_hid_if.h"
 
 /* USER CODE BEGIN INCLUDE */
-#include "protocol.h"
+#include "stm32g4xx_hal.h"
 /* USER CODE END INCLUDE */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -197,7 +197,10 @@ static int8_t CUSTOM_HID_OutEvent_FS(uint8_t event_idx, uint8_t state)
   UNUSED(state);
 
   if (hhid != NULL) {
-    Protocol_ParseBuffer(hhid->Report_buf, USBD_CUSTOMHID_OUTREPORT_BUF_SIZE);
+    UsbHidBus_OnRxReport_ISR(BspMaster_GetUsbHidBus(),
+                             hhid->Report_buf,
+                             USBD_CUSTOMHID_OUTREPORT_BUF_SIZE,
+                             HAL_GetTick());
   }
 
   /* Start next USB packet transfer once data processing is completed */
@@ -219,9 +222,32 @@ static int8_t USBD_CUSTOM_HID_SendReport_FS(uint8_t *report, uint16_t len)
   return USBD_CUSTOM_HID_SendReport(&hUsbDeviceFS, report, len);
 }
 
-void Protocol_SendPacket(uint8_t *data, uint16_t len)
+static bool s_usb_hid_hw_send_report(void *ctx, const uint8_t *report, uint16_t len)
 {
-  USBD_CUSTOM_HID_SendReport_FS(data, len);
+  (void)ctx;
+  /* STM32 USBD_CUSTOM_HID_SendReport 接受非 const 指针，此处仅做只读发送转发 */
+  return USBD_CUSTOM_HID_SendReport_FS((uint8_t *)(uintptr_t)report, len) == (int8_t)USBD_OK;
+}
+
+static const UsbHidHwOps_t s_usb_hid_hw_ops = {
+  .send_report = s_usb_hid_hw_send_report,
+  .is_tx_ready = NULL,
+};
+
+static UsbHidBus_t s_master_usb_hid_bus;
+
+UsbHidBus_t *BspMaster_GetUsbHidBus(void)
+{
+  if (!UsbHidBus_IsInitialized(&s_master_usb_hid_bus)) {
+    const UsbHidBus_Config_t cfg = {
+      .hw_ops = &s_usb_hid_hw_ops,
+      .hw_ctx = NULL,
+      .report_size = USBD_CUSTOMHID_OUTREPORT_BUF_SIZE,
+    };
+    (void)UsbHidBus_Init(&s_master_usb_hid_bus, &cfg);
+    (void)UsbHidBus_Start(&s_master_usb_hid_bus);
+  }
+  return &s_master_usb_hid_bus;
 }
 /* USER CODE END 7 */
 

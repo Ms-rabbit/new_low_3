@@ -362,7 +362,7 @@ add_library(low_master_core OBJECT
 )
 target_compile_definitions(low_master_core PRIVATE USE_HAL_DRIVER STM32G474xx)
 target_include_directories(low_master_core PRIVATE ${MASTER_INCLUDE_DIRS})
-target_link_libraries(low_master_core PRIVATE low3_master_app low3_board_config sdk::boot_record)
+target_link_libraries(low_master_core PRIVATE low3_master_app low3_board_config sdk::boot_record plat::usb_hid_bus)
 
 # 3a. Master Standalone (0x08000000 直烧调试)
 add_executable(low_master_standalone
@@ -376,6 +376,7 @@ target_link_libraries(low_master_standalone PRIVATE
     low3_master_app
     low3_board_config
     sdk::boot_record
+    plat::usb_hid_bus
 )
 low3_configure_firmware_target(low_master_standalone "${LDSCRIPTS_DIR}/stm32g474_standalone.ld")
 
@@ -395,6 +396,7 @@ target_link_libraries(low_master_ota_app PRIVATE
     low3_master_app
     low3_board_config
     sdk::boot_record
+    plat::usb_hid_bus
 )
 low3_configure_firmware_target(low_master_ota_app
     "${LDSCRIPTS_DIR}/stm32g474_ota_app.ld"

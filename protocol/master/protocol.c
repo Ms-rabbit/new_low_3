@@ -104,6 +104,30 @@ static uint16_t CRC16_Modbus(const uint8_t *data, uint16_t length)
     return crc;
 }
 
+static UsbHidBus_t *s_usb_hid_bus = NULL;
+
+static void s_on_usb_hid_rx(void *user_ctx, const uint8_t *report, uint16_t len, uint32_t timestamp_ms)
+{
+    (void)user_ctx;
+    (void)timestamp_ms;
+    Protocol_ParseBuffer((uint8_t *)(uintptr_t)report, len);
+}
+
+void Protocol_BindUsbBus(UsbHidBus_t *bus)
+{
+    s_usb_hid_bus = bus;
+    if (bus != NULL) {
+        UsbHidBus_RegisterRxNotifyCallback(bus, s_on_usb_hid_rx, NULL);
+    }
+}
+
+void Protocol_SendPacket(uint8_t *data, uint16_t len)
+{
+    if (s_usb_hid_bus != NULL) {
+        (void)UsbHidBus_SendReport(s_usb_hid_bus, data, len);
+    }
+}
+
 /* ============================================================
  * 初始化
  * ============================================================ */
