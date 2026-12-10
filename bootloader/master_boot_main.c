@@ -2,15 +2,14 @@
   ******************************************************************************
   * @file    master_boot_main.c
   * @brief   STM32G474 主控 Bootloader 入口（0x08000000, 32KB）
-  * @details 接入 Layer 3 Low3_BootOta_DecideBoot（基于 sdk::boot_record）与
-  *          ota_flash 硬件适配层：负责试运行仲裁、向量表校验与安全跳转至
-  *          Bank1 App 区（0x08008000）。
+  * @details 直接接入 Layer 2 sdk::boot_record 与 ota_flash 硬件适配层：
+  *          负责试运行仲裁、向量表校验与安全跳转至 Bank1 App 区（0x08008000）。
   ******************************************************************************
   */
 
-#include "boot_ota.h"
 #include "ota_flash.h"
 #include "ota_shared.h"
+#include "sdk/ota/boot_record.h"
 #include "stm32g4xx_hal.h"
 
 #include <string.h>
@@ -57,11 +56,13 @@ int main(void) {
         *sram_flag = 0U;
     }
 
+    const BootRecord_Store_t boot_store = BootRecord_MakeStore(
+        &kMasterBootFlashOps, NULL, OTA_META_ADDR_A, (OTA_META_ADDR_B - OTA_META_ADDR_A));
+    BootRecord_t rec;
     bool allow_boot = true;
-    const Status_t st = Low3_BootOta_DecideBoot(
-        &kMasterBootFlashOps, NULL, OTA_META_ADDR_A, (OTA_META_ADDR_B - OTA_META_ADDR_A), &allow_boot);
-    /* 首次空白 Meta 页（STATUS_ERR_HARDWARE）允许直接引导已有有效 App */
-    if (st != STATUS_OK) {
+    const StorageBlock_Result_t res = BootRecord_AdvanceTrial(&boot_store, &rec, &allow_boot);
+    /* 首次空白 Meta 页（无记录）允许直接引导已有有效 App */
+    if (res != STORAGE_BLOCK_OK) {
         allow_boot = true;
     }
 

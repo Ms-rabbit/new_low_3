@@ -156,7 +156,6 @@ foreach(WAVE_ID 4 5)
     target_link_libraries(${TGT_SA} PRIVATE
         low3_wave_app
         low3_board_config
-        low3_bootloader
     )
     low3_configure_firmware_target(${TGT_SA} "${LDSCRIPTS_DIR}/stm32g431_standalone.ld")
 
@@ -178,7 +177,6 @@ foreach(WAVE_ID 4 5)
     target_link_libraries(${TGT_OTA} PRIVATE
         low3_wave_app
         low3_board_config
-        low3_bootloader
     )
     low3_configure_firmware_target(${TGT_OTA}
         "${LDSCRIPTS_DIR}/stm32g431_ota_app.ld"
@@ -258,7 +256,6 @@ foreach(BEND_ID 1 2 3)
     target_link_libraries(${TGT_SA} PRIVATE
         low3_bend_app
         low3_board_config
-        low3_bootloader
     )
     low3_configure_firmware_target(${TGT_SA} "${LDSCRIPTS_DIR}/stm32g431_standalone.ld")
 
@@ -280,7 +277,6 @@ foreach(BEND_ID 1 2 3)
     target_link_libraries(${TGT_OTA} PRIVATE
         low3_bend_app
         low3_board_config
-        low3_bootloader
     )
     low3_configure_firmware_target(${TGT_OTA}
         "${LDSCRIPTS_DIR}/stm32g431_ota_app.ld"
@@ -366,7 +362,7 @@ add_library(low_master_core OBJECT
 )
 target_compile_definitions(low_master_core PRIVATE USE_HAL_DRIVER STM32G474xx)
 target_include_directories(low_master_core PRIVATE ${MASTER_INCLUDE_DIRS})
-target_link_libraries(low_master_core PRIVATE low3_master_app low3_board_config low3_bootloader)
+target_link_libraries(low_master_core PRIVATE low3_master_app low3_board_config sdk::boot_record)
 
 # 3a. Master Standalone (0x08000000 直烧调试)
 add_executable(low_master_standalone
@@ -379,7 +375,7 @@ target_include_directories(low_master_standalone PRIVATE ${MASTER_INCLUDE_DIRS})
 target_link_libraries(low_master_standalone PRIVATE
     low3_master_app
     low3_board_config
-    low3_bootloader
+    sdk::boot_record
 )
 low3_configure_firmware_target(low_master_standalone "${LDSCRIPTS_DIR}/stm32g474_standalone.ld")
 
@@ -398,7 +394,7 @@ target_include_directories(low_master_ota_app PRIVATE ${MASTER_INCLUDE_DIRS})
 target_link_libraries(low_master_ota_app PRIVATE
     low3_master_app
     low3_board_config
-    low3_bootloader
+    sdk::boot_record
 )
 low3_configure_firmware_target(low_master_ota_app
     "${LDSCRIPTS_DIR}/stm32g474_ota_app.ld"
@@ -434,7 +430,7 @@ target_include_directories(master_boot PRIVATE
     ${STM32_CMSIS_INCLUDES}
 )
 target_compile_options(master_boot PRIVATE ${VENDOR_SUPPRESS_WARNINGS})
-target_link_libraries(master_boot PRIVATE low3_bootloader plat::base)
+target_link_libraries(master_boot PRIVATE sdk::boot_record plat::base)
 low3_configure_firmware_target(master_boot "${LDSCRIPTS_DIR}/stm32g474_boot.ld")
 
 add_executable(finger_boot

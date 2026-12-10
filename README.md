@@ -16,8 +16,7 @@ new_low_3/
 │   ├── bend/                        # 弯曲指：bend_app.{hpp,cpp} + bend_app_bridge.{h,cpp} + main.c
 │   ├── wave/                        # 侧摆指：wave_app.{hpp,cpp} + wave_app_bridge.{h,cpp} + main.c
 │   └── master/                      # 主控板：master_app.{hpp,cpp} + master_app_bridge.{h,cpp} + admittance.c + app_freertos.c + main.c
-├── bootloader/                      # Bootloader 固件入口与试运行仲裁（接入 sdk::boot_record）
-│   ├── boot_ota.{h,c}               # 双扇区 OTA 试运行与自动回滚适配库
+├── bootloader/                      # Bootloader 固件入口（直接接入 sdk::boot_record）
 │   ├── master_boot_main.c           # STM32G474 主控 Bootloader 入口（0x08000000, 32KB）
 │   └── finger_boot_main.c           # STM32G431 手指板共用 Bootloader 入口（0x08000000, 16KB）
 ├── bsp/                             # STM32G4 HAL 板级外设驱动与纯 C11 硬件操作表契约（*_hw.h）

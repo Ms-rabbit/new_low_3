@@ -119,22 +119,6 @@ target_link_libraries(low3_master_app
         low3_internal_warnings
 )
 
-# Layer 3 Bootloader / OTA 试运行适配库（纯 C11，复用 sdk::boot_record）
-add_library(low3_bootloader STATIC
-    bootloader/boot_ota.c
-)
-target_include_directories(low3_bootloader
-    PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/bootloader
-)
-target_link_libraries(low3_bootloader
-    PUBLIC
-        sdk::boot_record
-        plat::base
-    PRIVATE
-        low3_internal_warnings
-)
-
 # -----------------------------------------------------------------------------
 # PC 宿主机单元测试（仅非交叉编译时启用，复用 modules/sdk 自带离线 GoogleTest）
 # -----------------------------------------------------------------------------
@@ -150,7 +134,6 @@ if(NOT CMAKE_CROSSCOMPILING)
         tests/test_bend_app.cpp
         tests/test_master_app.cpp
         tests/test_board_config_store.cpp
-        tests/test_boot_ota.cpp
         tests/test_bridges_e2e.cpp
     )
     target_link_libraries(test_low3_apps
@@ -159,7 +142,6 @@ if(NOT CMAKE_CROSSCOMPILING)
             low3_bend_app
             low3_master_app
             low3_board_config
-            low3_bootloader
             GTest::gtest_main
     )
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
