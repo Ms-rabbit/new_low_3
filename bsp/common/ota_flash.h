@@ -1,3 +1,16 @@
+/**
+  ******************************************************************************
+  * @file    ota_flash.h
+  * @brief   STM32G4 系列公共 OTA Flash 底层读写与 CRC32 校验接口（Layer 3 BSP）
+  * @details 架构职责：
+  *          - 为主控（STM32G474）和手指板（STM32G431）的 App 与 Bootloader 提供统一的
+  *            内部 Flash 擦除、64-bit 双字编程、镜像校验、SRAM 跳 Boot 标志读写及 IEEE 802.3 CRC32；
+  *          - 同时向 bootloader/master_boot_main.c 提供 sdk::boot_record 所需的 StorageHwOps_t 适配。
+  * @note    用法说明：
+  *          - App 端收到 OTA 升级指令后，通过本模块写入待升级区或置位 SRAM 标志并软复位；
+  *          - Bootloader 端通过本模块校验/搬运镜像并执行安全跳转。
+  ******************************************************************************
+  */
 #ifndef __OTA_FLASH_H
 #define __OTA_FLASH_H
 

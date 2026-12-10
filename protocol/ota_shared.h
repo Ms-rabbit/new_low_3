@@ -1,3 +1,16 @@
+/**
+  ******************************************************************************
+  * @file    ota_shared.h
+  * @brief   OTA 升级镜像头格式、Flash 分区地址表与通信指令定义（Layer 3 契约）
+  * @details 架构职责：
+  *          - 统一定义 .ota 镜像 64 字节头部结构（魔数 "OTAH"、目标板型、版本号、长度、CRC32）；
+  *          - 定义 STM32G474（主控）与 STM32G431（手指板）的 Bootloader / App / Bank2 / Meta
+  *            Flash 分区地址、SRAM 软复位标志地址以及 USB/CAN OTA 子命令码；
+  *          - 必须与 target/ldscripts/ 下的链接脚本及 tools/pack_ota.py 打包脚本保持严格一致。
+  * @note    用法说明：由 bootloader/、bsp/common/ota_flash.{h,c}、protocol/master/ota_master_gw.{h,c}
+  *          及 protocol/{bend,wave}/can_app.c 共同包含。
+  ******************************************************************************
+  */
 #ifndef __OTA_SHARED_H
 #define __OTA_SHARED_H
 

@@ -1,3 +1,17 @@
+/**
+  ******************************************************************************
+  * @file    ota_master_gw.h
+  * @brief   主控板 OTA 升级网关接口（Layer 3 protocol/master/）
+  * @details 架构职责：
+  *          - 作为上位机 USB OTA 指令的统一入口，同时支持两类升级路径：
+  *            1. 主控自升级：将 .ota 镜像写入 STM32G474 Bank2，校验后更新 BootRecord 触发切换；
+  *            2. 手指板透传升级：控制指定手指板跳转 Bootloader，并通过 FDCAN 分包烧录与校验。
+  * @note    用法说明：
+  *          1. FreeRTOS 任务启动后调用 OtaMasterGw_Init()（含试运行健康确认）；
+  *          2. USB 中断收到 OTA 帧时通过异步请求槽投递给网关任务；
+  *          3. OTA 任务循环周期调用 OtaMasterGw_Poll() 推进状态机。
+  ******************************************************************************
+  */
 #ifndef __OTA_MASTER_GW_H
 #define __OTA_MASTER_GW_H
 

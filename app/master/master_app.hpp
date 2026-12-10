@@ -1,13 +1,17 @@
 /**
   ******************************************************************************
   * @file    master_app.hpp
-  * @brief   low_master 主控板业务装配类声明（Layer 3 app/master/）
-  * @details 1. 零全局实例、零堆分配、noexcept；
-  *          2. 装配 Layer 1/2 组件：sdk::periph::PwmFan、sdk::periph::RgbLed 与
-  *             plat::sync::SeqLock 无锁遥测快照；
-  *          3. 封装 3 路弯曲指二阶导纳柔顺控制器（防 32 位时间戳回绕、防 NaN 返回
-  *             STATUS_ERR_RANGE、故障冻结）；
-  *          4. 通过 Master_HwOps_t + void *ctx 注入硬件，支持 PC 单测与 STM32G4 复用。
+  * @brief   主控板（low_master）核心业务装配类声明（Layer 3）
+  * @details 架构职责：
+  *          - 零全局实例、零堆分配、noexcept，不依赖 STM32 HAL 头文件；
+  *          - 装配 Layer 1/2 组件：sdk::periph::PwmFan（温度闭环风扇）、
+  *            sdk::periph::RgbLed（系统状态灯）、plat::sync::SeqLock（无锁遥测快照）
+  *            与 3 路 sdk::motion 二阶导纳柔顺控制器；
+  *          - 通过纯 C 契约 Master_HwOps_t + void *ctx 注入底层硬件，MCU 与 PC 单测共用。
+  * @note    用法说明：
+  *          1. 上层（master_app_bridge.cpp 或单测）构造 MasterApp 并调用 Init()；
+  *          2. 控制节拍调用 StepAdmittance() / UpdateThermalFan() / UpdateStatusLed()；
+  *          3. 遥测读写通过 PublishTelemetry() / ReadTelemetry() 走 SeqLock 无锁同步。
   ******************************************************************************
   */
 #ifndef LOW3_APP_MASTER_APP_HPP

@@ -1,7 +1,15 @@
 /**
   ******************************************************************************
   * @file    master_app_bridge.h
-  * @brief   low_master 全 SDK 业务桥接层（C11 契约，供 MCU 与 PC 单测共用）
+  * @brief   主控板（low_master）全 SDK 业务桥接层 C 接口（Layer 3）
+  * @details 架构职责：
+  *          - 为 FreeRTOS 任务（app_freertos.c）与协议层（admittance.c）提供 C11 API；
+  *          - 内部通过零堆静态存储装配 MasterApp、PwmFan 与 RgbLed。
+  * @note    典型调用顺序：
+  *          1. 启动初始化：MasterApp_BridgeInit() 注入 Master_HwOps_t 硬件操作表；
+  *          2. 10ms 规划任务：调用 MasterApp_BridgeStepAdmittance() 解算柔顺退让角；
+  *          3. 监控任务：调用 MasterApp_BridgeUpdateThermalFan() 与 MasterApp_BridgeUpdateLed()
+  *             驱动散热风扇与 RGB 状态指示灯。
   ******************************************************************************
   */
 #ifndef LOW3_APP_MASTER_APP_BRIDGE_H

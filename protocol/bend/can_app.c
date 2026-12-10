@@ -1,3 +1,14 @@
+/**
+  ******************************************************************************
+  * @file    can_app.c
+  * @brief   弯曲指节点 FDCAN 通信应用层实现（Layer 3 protocol/bend/）
+  * @details 架构职责：
+  *          - 解析主控下发的位置/速度/使能/清错/参数读写/OTA 跳 Boot 报文；
+  *          - 通过 BendApp_Bridge 接口读写业务层状态，并周期回传关节遥测帧；
+  *          - 支持在线配置节点 ID 与软限位（[-100, 30] deg）并落盘 Flash Page 62。
+  * @note    用法说明：接口声明见 protocol/bend/can_app.h，协议格式见 docs/can_communication_specification.md。
+  ******************************************************************************
+  */
 #include "can_app.h"
 
 #include <string.h>

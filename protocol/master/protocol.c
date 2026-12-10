@@ -1,3 +1,14 @@
+/**
+  ******************************************************************************
+  * @file    protocol.c
+  * @brief   主控板上位机 USB CustomHID 协议栈实现（Layer 3 protocol/master/）
+  * @details 架构职责：
+  *          - 实现 USB 帧头/校验和验证、控制指令双缓冲（USB 中断写 / 主任务读）、
+  *            在线参数读写（软限位、导纳、滤波、保护阈值）、Flash 保存触发与 OTA 帧路由；
+  *          - 组包 5 轴角度/力/温度/故障状态帧通过 USB CustomHID 上报上位机。
+  * @note    用法说明：对外接口见 protocol/master/protocol.h，帧格式见 docs/usb_communication_specification.md。
+  ******************************************************************************
+  */
 #include "protocol.h"
 #include "admittance.h"
 #include "string.h"

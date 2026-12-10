@@ -1,3 +1,13 @@
+/**
+  ******************************************************************************
+  * @file    can_app.c
+  * @brief   主控板 FDCAN 通信管理层实现（Layer 3 protocol/master/）
+  * @details 架构职责：
+  *          - 实现向 5 个手指关节节点发送目标角度/使能/清错/标定/参数指令，并接收遥测回报；
+  *          - 将 OTA 响应帧转发给 ota_master_gw，将关节异常状态同步给 fault_error 管理器。
+  * @note    用法说明：接口定义见 protocol/master/can_app.h，总线定义见 docs/can_communication_specification.md。
+  ******************************************************************************
+  */
 #include "can_app.h"
 #include "string.h"
 #include "main.h"

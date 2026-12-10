@@ -1,3 +1,16 @@
+/**
+  ******************************************************************************
+  * @file    flash_storage.h
+  * @brief   主控板（STM32G474）系统运行参数 Flash 掉电存储接口（Layer 3 BSP）
+  * @details 架构职责：
+  *          - 将主控板运行参数（关节软限位、导纳 M/B/K 参数、传感器滤波系数、
+  *            保护阈值等）打包写入 STM32G474 内部 Flash 末页（Page 255，0x0807F800）；
+  *          - 使用魔数（0x48414E44 "HAND"）、版本号与 CRC 校验确保掉电不损坏。
+  * @note    用法说明：
+  *          1. 上电由 app/master/main.c 调用 Flash_LoadConfig() 加载参数（校验失败自动用默认值）；
+  *          2. 上位机下发保存指令时，protocol/master/protocol.c 调用 Flash_SaveConfig() 落盘。
+  ******************************************************************************
+  */
 #ifndef __FLASH_STORAGE_H
 #define __FLASH_STORAGE_H
 

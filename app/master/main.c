@@ -1,8 +1,14 @@
 /* USER CODE BEGIN Header */
 /**
   ******************************************************************************
-  * @file           : main.c
-  * @brief          : Main program body
+  * @file    main.c
+  * @brief   主控板（low_master，STM32G474）固件主入口（Layer 3）
+  * @details 启动流程：
+  *          1. 若编译定义了 VECT_TAB_OFFSET（OTA App 模式），优先重映射 SCB->VTOR；
+  *          2. 初始化 HAL、170MHz 系统时钟与 CubeMX 外设（FDCAN1/TIM3/USB CustomHID/GPIO）；
+  *          3. 加载主控 Flash Page 255 系统配置（Flash_LoadConfig）并绑定 bsp_master_hw；
+  *          4. 启动 FreeRTOS 调度器（MX_FREERTOS_Init -> osKernelStart），进入多任务运行。
+  * @note    对应 CMake 目标：low_master_standalone、low_master_ota_app。
   ******************************************************************************
   * @attention
   *

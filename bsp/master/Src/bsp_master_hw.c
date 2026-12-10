@@ -1,7 +1,9 @@
 /**
   ******************************************************************************
   * @file    bsp_master_hw.c
-  * @brief   low_master 极薄 STM32G474 硬件适配层实现（Layer 3 BSP）
+  * @brief   主控板极薄 STM32G474 硬件适配层实现（Layer 3 BSP）
+  * @details 实现 TIM3 CH3 风扇 PWM 占空比写入、RGB 三色 GPIO 电平控制与 HAL_GetTick 时基。
+  * @note    用法说明：实现 bsp_master_hw.h 声明的接口，供 app/master/main.c 注入 MasterApp_Bridge。
   ******************************************************************************
   */
 

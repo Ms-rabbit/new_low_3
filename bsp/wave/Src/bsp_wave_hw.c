@@ -1,7 +1,11 @@
 /**
   ******************************************************************************
   * @file    bsp_wave_hw.c
-  * @brief   low_finger_wave 极薄 STM32G431 硬件适配层实现（Layer 3 BSP）
+  * @brief   侧摆指极薄 STM32G431 硬件适配层实现（Layer 3 BSP）
+  * @details 关键硬件细节：
+  *          - 实现 SPI1 KTH7823 事务、TIM15 电机 PWM 占空比与方向 GPIO 驱动、ADC2 NTC 采样
+  *            及 Flash Page 63 霍尔零点持久化；所有闭环算法均由 Layer 2 SDK 承担。
+  * @note    用法说明：实现 bsp_wave_hw.h 声明的接口，供 app/wave/main.c 注入 WaveApp_Bridge。
   ******************************************************************************
   */
 

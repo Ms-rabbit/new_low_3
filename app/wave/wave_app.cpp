@@ -1,7 +1,12 @@
 /**
   ******************************************************************************
   * @file    wave_app.cpp
-  * @brief   low_finger_wave 摆动指业务装配类实现（Layer 3 app/wave/）
+  * @brief   侧摆指（low_finger_wave）核心业务装配类实现（Layer 3）
+  * @details 架构职责：
+  *          - 不依赖任何 STM32 寄存器或 HAL 头文件，纯 C++17 业务闭环实现；
+  *          - 串联 KTH7823 磁编读取、NTC 热保护、增量/位置 PID 解算与防 NaN 校验，
+  *            通过 PwmMotorDriver 输出带方向和限幅的 PWM 占空比。
+  * @note    用法说明：由 wave_app_bridge.cpp 桥接给 C 入口，或由 tests/test_wave_app.cpp 独立单测。
   ******************************************************************************
   */
 

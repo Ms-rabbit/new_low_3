@@ -1,7 +1,12 @@
 /**
   ******************************************************************************
   * @file    bend_app_bridge.cpp
-  * @brief   low_finger_bend 全 SDK 业务桥接层实现（零堆静态存储）
+  * @brief   弯曲指（low_finger_bend）全 SDK 业务桥接层实现（Layer 3）
+  * @details 架构职责：
+  *          - 通过 placement-new 在静态对齐缓冲区中实例化所有 C++ SDK 组件（零堆分配）；
+  *          - 将 Bend_HwOps_t 原语转接为 Kth7823 / Tmc6460 / StrainBridge 所需回调；
+  *          - 维护最新遥测快照（角度、温度、双路应变力、TMC 状态），供 CAN 帧上报。
+  * @note    用法说明：对外接口见 bend_app_bridge.h，端到端行为由 tests/test_bridges_e2e.cpp 验证。
   ******************************************************************************
   */
 

@@ -1,10 +1,14 @@
 /**
   ******************************************************************************
   * @file    bsp_bend_hw.c
-  * @brief   low_finger_bend 极薄 STM32G431 硬件适配层实现（Layer 3 BSP）
-  * @details 1. KTH7823 与 TMC6460 共用 SPI1：传输前自动切换 CPOL/CPHA 并管理片选；
-  *          2. ADC1/ADC2 注入中断读取双路应变片原始值并乒乓切换 DAC1 零点偏置；
-  *          3. 所有算法（角度解算、卡尔曼滤波、热保护、FOC/S 曲线）均位于 Layer 2 SDK。
+  * @brief   弯曲指极薄 STM32G431 硬件适配层实现（Layer 3 BSP）
+  * @details 关键硬件细节：
+  *          1. KTH7823（CPOL=1/CPHA=1，SPI1_CS）与 TMC6460（CPOL=0/CPHA=1，TMC_CS）共用 SPI1，
+  *             每次事务前自动切换 SPI1->CR1 极性并拉低对应片选；
+  *          2. HAL_ADCEx_InjectedConvCpltCallback 中断内读取 ADC1/ADC2 双路应变片原始值并
+  *             乒乓更新 DAC1 CH1 零点偏置；
+  *          3. 所有算法（角度解算、卡尔曼滤波、热保护、FOC/S 曲线）均在 Layer 2 SDK 中实现。
+  * @note    用法说明：实现 bsp_bend_hw.h 声明的接口，切勿在此文件编写业务逻辑。
   ******************************************************************************
   */
 

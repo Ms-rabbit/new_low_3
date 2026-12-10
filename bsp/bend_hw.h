@@ -1,9 +1,16 @@
-/*!
-    \file       bend_hw.h
-    \brief      low_finger_bend 板级硬件操作表契约（纯 C11，零芯片头文件依赖）
-    \details    封装 KTH7823 磁编码器、TMC6460 FOC 驱动、双路应变片 ADC/DAC 与温度 ADC，
-                由 bsp/ 下的 STM32G4 HAL 适配层实现并注入 app/。
-*/
+/**
+  ******************************************************************************
+  * @file    bend_hw.h
+  * @brief   弯曲指板级硬件操作表契约（Layer 3 抽象接口，纯 C11，零芯片头文件依赖）
+  * @details 架构职责：
+  *          - 定义弯曲指应用层（app/bend/）访问底层外设的唯一函数指针表 Bend_HwOps_t；
+  *          - 隔离 STM32 HAL，使 app/bend/ 既能在 STM32G431 实板运行，也能在 PC 宿主机
+  *            注入 Mock/Fake 硬件做端到端单元测试。
+  * @note    用法说明：
+  *          - 实板实现位于 bsp/bend/Src/bsp_bend_hw.c；
+  *          - PC 单测实现位于 tests/test_bend_app.cpp 与 tests/test_bridges_e2e.cpp。
+  ******************************************************************************
+  */
 #ifndef LOW3_BSP_BEND_HW_H
 #define LOW3_BSP_BEND_HW_H
 

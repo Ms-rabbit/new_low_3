@@ -1,3 +1,14 @@
+/**
+  ******************************************************************************
+  * @file    ota_master_gw.c
+  * @brief   主控板 OTA 升级网关实现（Layer 3 protocol/master/）
+  * @details 架构职责：
+  *          - 实现 USB ISR -> FreeRTOS Task 单槽异步解耦，避免在中断中执行 Flash 擦写；
+  *          - 实现主控 Bank2 写入/CRC 校验/BootRecord 切换及手指板 FDCAN 升级状态机；
+  *          - 升级期间自动失能各关节电机（g_joint_enable 清零）保障安全。
+  * @note    用法说明：接口定义见 protocol/master/ota_master_gw.h，底层写 Flash 依赖 bsp/common/ota_flash。
+  ******************************************************************************
+  */
 #include "ota_master_gw.h"
 #include "ota_flash.h"
 #include "protocol.h"

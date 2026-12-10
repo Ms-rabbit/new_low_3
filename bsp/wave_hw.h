@@ -1,8 +1,16 @@
-/*!
-    \file       wave_hw.h
-    \brief      low_finger_wave 板级硬件操作表契约（纯 C11，零芯片头文件依赖）
-    \details    由 bsp/ 下的 STM32G4 HAL 适配层实现并注入 app/；PC 单测可注入 fake 实现。
-*/
+/**
+  ******************************************************************************
+  * @file    wave_hw.h
+  * @brief   侧摆指板级硬件操作表契约（Layer 3 抽象接口，纯 C11，零芯片头文件依赖）
+  * @details 架构职责：
+  *          - 定义侧摆指应用层（app/wave/）访问底层外设的唯一函数指针表 Wave_HwOps_t；
+  *          - 封装磁编码器 SPI、PWM/方向输出、温度 ADC、零点 Flash 读写与毫秒时基，
+  *            实现业务逻辑与 STM32 HAL 的完全解耦。
+  * @note    用法说明：
+  *          - 实板实现位于 bsp/wave/Src/bsp_wave_hw.c；
+  *          - PC 单测实现位于 tests/test_wave_app.cpp 与 tests/test_bridges_e2e.cpp。
+  ******************************************************************************
+  */
 #ifndef LOW3_BSP_WAVE_HW_H
 #define LOW3_BSP_WAVE_HW_H
 

@@ -1,9 +1,12 @@
 /**
   ******************************************************************************
   * @file    bsp_wave_hw.h
-  * @brief   low_finger_wave 极薄 STM32G431 硬件适配层（Layer 3 BSP）
-  * @details 仅实现纯 STM32 硬件原语（SPI1 磁编读取、TIM15 PWM/DIR/FG 测速、
-  *          ADC2 温度读取与 Page 63 零点 Flash 读写），不包含任何 PID 或滤波算法。
+  * @brief   侧摆指极薄 STM32G431 硬件适配层接口（Layer 3 BSP）
+  * @details 架构职责：
+  *          - 将 CubeMX 生成的 STM32G431 外设封装为 Wave_HwOps_t 硬件原语；
+  *          - 仅实现 SPI1 磁编读取、TIM15 PWM/DIR/FG 输出测速、ADC2 温度采样与 Page 63
+  *            零点 Flash 读写，不包含任何 PID 或滤波算法。
+  * @note    用法说明：由 app/wave/main.c 在外设初始化后调用 BspWave_GetHwOps() 注入桥接层。
   ******************************************************************************
   */
 #ifndef LOW3_BSP_WAVE_HW_ADAPTER_H

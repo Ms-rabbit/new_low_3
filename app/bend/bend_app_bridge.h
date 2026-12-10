@@ -1,13 +1,17 @@
 /**
   ******************************************************************************
   * @file    bend_app_bridge.h
-  * @brief   low_finger_bend 全 SDK 业务桥接层（C11 契约，供 MCU 与 PC 单测共用）
-  * @details 统一装配 Layer 2 组件：
-  *          - sdk::encoder::Kth7823（磁编码器）
-  *          - sdk::temperature::NtcSensor（NTC 温度与三级热保护）
-  *          - sdk::strain::StrainBridge<2>（双路应变片二分调零 + 1D 卡尔曼）
-  *          - sdk::motor::Tmc6460MotorDriver（TMC6460 BLDC FOC 驱动）
-  *          - BendFingerApp（五次 S 曲线位置闭环与安全门控）
+  * @brief   弯曲指（low_finger_bend）全 SDK 业务桥接层 C 接口（Layer 3）
+  * @details 架构职责：
+  *          - 为 C 语言入口（app/bend/main.c、protocol/bend/can_app.c）提供稳定 C11 API；
+  *          - 内部使用零堆静态存储装配 Kth7823、NtcSensor、StrainBridge<2>、
+  *            Tmc6460MotorDriver 与 BendFingerApp。
+  * @note    典型调用顺序：
+  *          1. 上电阶段：调用 BendApp_BridgeInit() 注入 Bend_HwOps_t 硬件操作表；
+  *          2. 启动阶段：调用 BendApp_BridgeStartStrainCalib() 触发应变片二分调零；
+  *          3. 运行阶段：1kHz 主循环调用 BendApp_BridgeStep1kHz() 与 BendApp_BridgeServiceMotor()；
+  *          4. 通信交互：CAN 回调通过 BendApp_BridgeSetTargetAngle() / BendApp_BridgeGetSnapshot()
+  *             读写目标角度、遥测快照与故障标志。
   ******************************************************************************
   */
 #ifndef LOW3_APP_BEND_APP_BRIDGE_H

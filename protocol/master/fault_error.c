@@ -1,3 +1,11 @@
+/**
+  ******************************************************************************
+  * @file    fault_error.c
+  * @brief   主控板全局故障与错误码管理器实现（Layer 3 protocol/master/）
+  * @details 实现整机/关节故障汇总、掉线超时判定、故障锁存与上位机清错逻辑。
+  * @note    用法说明：对外接口见 protocol/master/fault_error.h，全局实例为 g_FaultErrMgr。
+  ******************************************************************************
+  */
 #include "fault_error.h"
 #include "can_app.h"
 #include "protocol.h"

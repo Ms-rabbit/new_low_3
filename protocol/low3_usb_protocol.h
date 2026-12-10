@@ -1,8 +1,14 @@
-/*!
-    \file       low3_usb_protocol.h
-    \brief      low_3 上位机 USB 通信指令集与完整参数 ID 契约（纯 C11，零 HAL 依赖）
-    \details    从原 low_master/Core/Inc/protocol.h 迁入，供主控与 PC 宿主机单测共用。
-*/
+/**
+  ******************************************************************************
+  * @file    low3_usb_protocol.h
+  * @brief   上位机 USB CustomHID 通信指令集与参数 ID 字典（Layer 3 契约，纯 C11，零 HAL 依赖）
+  * @details 架构职责：
+  *          - 定义上位机（PC/ROS/C#）与主控板之间的 64 字节 HID 帧命令码、控制模式枚举、
+  *            读写参数 ID 与状态上报字段；
+  *          - 零 HAL 依赖，供主控协议栈（protocol/master/protocol.c）与 PC 单测共用。
+  * @note    用法说明：详细帧格式与校验和算法见 docs/usb_communication_specification.md。
+  ******************************************************************************
+  */
 #ifndef LOW3_PROTOCOL_USB_PROTOCOL_H
 #define LOW3_PROTOCOL_USB_PROTOCOL_H
 

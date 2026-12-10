@@ -1,7 +1,14 @@
 /**
   ******************************************************************************
   * @file    main.c
-  * @brief   low_finger_wave 侧摆指主程序入口（Layer 3 极薄装配：CubeMX HAL + bsp_wave_hw + WaveApp_Bridge）
+  * @brief   侧摆指（low_finger_wave，STM32G431）固件主入口（Layer 3）
+  * @details 启动与运行流程：
+  *          1. 若编译定义了 VECT_TAB_OFFSET（OTA App 模式），优先重映射 SCB->VTOR；
+  *          2. 初始化 HAL、170MHz 系统时钟与 CubeMX 外设（SPI1/ADC2/FDCAN/TIM15）；
+  *          3. 加载 Flash Page 62 节点配置（WaveNodeConfig_Init），读取本板 CAN ID 与限位；
+  *          4. 绑定极薄硬件层 bsp_wave_hw 与全 SDK 桥接层 WaveApp_BridgeInit()；
+  *          5. 主循环按 1kHz 节拍执行位置闭环、CAN 收发、霍尔零点标定与 OTA 跳 Boot。
+  * @note    对应 CMake 目标：low_finger_wave_{4,5}_{standalone,ota_app}（单固件通刷）。
   ******************************************************************************
   */
 

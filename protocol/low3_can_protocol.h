@@ -1,8 +1,13 @@
-/*!
-    \file       low3_can_protocol.h
-    \brief      low_3 板间 CAN-FD 业务协议 ID 与故障码契约（纯 C11，零 HAL 依赖）
-    \details    从各板卡 can_app.h 统一抽离，供 low_master / low_finger_bend / low_finger_wave 共用。
-*/
+/**
+  ******************************************************************************
+  * @file    low3_can_protocol.h
+  * @brief   灵巧手板间 FDCAN 通信协议公共契约（Layer 3，纯 C11，零 HAL 依赖）
+  * @details 架构职责：
+  *          - 从各板卡 can_app.h 抽离公共 FDCAN 帧 ID 规则、指令码、故障位与缩放常量；
+  *          - 零 STM32 HAL 依赖，供 low_master / low_finger_bend / low_finger_wave 与 PC 单测共用。
+  * @note    用法说明：报文格式与周期说明详见 docs/can_communication_specification.md。
+  ******************************************************************************
+  */
 #ifndef LOW3_PROTOCOL_CAN_PROTOCOL_H
 #define LOW3_PROTOCOL_CAN_PROTOCOL_H
 

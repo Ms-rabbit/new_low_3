@@ -1,9 +1,15 @@
 /**
   ******************************************************************************
   * @file    admittance.h
-  * @brief   三指五自由度灵巧手 - 弯曲指端导纳柔顺控制器头文件
-  * @note    实现二阶动力学导纳方程求解: M*a + B*v + K*x = F_meas - F_ref
-  *          在主控 MotionPlanTask 10ms 固定周期中解算顺应退让角
+  * @brief   主控板弯曲指端二阶导纳柔顺控制 C 适配接口（Layer 3）
+  * @details 架构职责：
+  *          - 封装 3 路弯曲指的二阶导纳动力学方程（M*a + B*v + K*x = F_meas - F_ref），
+  *            底层算法委托给 Layer 2 firmware-sdk 的 sdk/motion/admittance_controller.h；
+  *          - 提供向后兼容的 C 参数表（质量 M、阻尼 B、刚度 K、死区、目标力与退让限幅）。
+  * @note    用法说明：
+  *          1. 系统初始化或 Flash 加载后调用 Admittance_Init()；
+  *          2. MotionPlanTask 每 10ms 调用 Admittance_Update() 计算当前柔顺退让角（deg）；
+  *          3. 切换控制模式或发生故障时调用 Admittance_Reset() 清零速度与退让状态。
   ******************************************************************************
   */
 

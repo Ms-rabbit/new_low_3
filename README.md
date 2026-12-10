@@ -2,6 +2,8 @@
 
 本仓库为 **Layer 3 板卡应用仓**（STM32G474 主控 + STM32G431 弯曲/侧摆节点），通过 Git Submodule 接入 `firmware-sdk`（`modules/sdk`，锁定 `v0.3.0`，含 `sdk::motion` PID / 五次 S 曲线 / 二阶导纳通用算法），采用 **纯 CMake + ARM GNU Toolchain + GoogleTest** 双目标同源构建工作流，一次产出 **Bootloader + Standalone（直烧调试）+ OTA App（自动打包 `.ota`）** 全部固件。
 
+> **完整软件架构与全仓库逐文件使用说明**：请查阅 [docs/system_architecture.md](docs/system_architecture.md)（含三层架构图、数据流、每个目录/文件职责与 Flash 分区速查）。
+
 ---
 
 ## 1. 目录结构与关键文件指引

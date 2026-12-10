@@ -1,8 +1,12 @@
 /**
   ******************************************************************************
   * @file    sensor_conversion.c
-  * @brief   主 MCU (Master) 统一传感器数据转换与滤波处理模块实现
-  *          集成霍尔磁编码、TMC电机位置、应变片力传感、NTC温度的算式与滤波
+  * @brief   主控板产品级传感器标定换算与滤波实现（Layer 3）
+  * @details 架构职责：
+  *          - 实现本型号灵巧手各关节霍尔角、TMC 位置、应变片力与温度的标定公式及一阶/滑动滤波；
+  *          - 支持上位机在线修改滤波参数并持久化到主控 Flash Page 255。
+  * @note    用法说明：对外接口见 sensor_conversion.h，由 protocol/master/can_app.c 与
+  *          protocol/master/protocol.c 调用。
   ******************************************************************************
   */
 #include "sensor_conversion.h"

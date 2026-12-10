@@ -1,9 +1,14 @@
-/*!
-    \file       low3_fault_codes.h
-    \brief      low_3 全局错误码（3.12）与故障码（3.14）统一枚举（纯 C11，零 HAL 依赖）
-    \details    对齐 hand_low3_fw modules/low3-protocol/include/low3/fault_codes.h，
-                供主控、弯曲指、侧摆指、Bootloader 与上位机共用。
-*/
+/**
+  ******************************************************************************
+  * @file    low3_fault_codes.h
+  * @brief   灵巧手全局错误码（3.12）与故障码（3.14）统一枚举（Layer 3，纯 C11，零 HAL 依赖）
+  * @details 架构职责：
+  *          - 对齐官方重构仓 hand_low3_fw 的 fault_codes.h，统一通信、编码器、过温、
+  *            电机、软限位及 OTA 升级错误码定义（含 Low3_ErrorCode_t 兼容别名）；
+  *          - 供主控、弯曲指、侧摆指、Bootloader 与上位机端共用。
+  * @note    用法说明：全工程上报或判定故障/错误时一律引用本文件枚举，禁止硬编码魔数。
+  ******************************************************************************
+  */
 #ifndef LOW3_PROTOCOL_FAULT_CODES_H
 #define LOW3_PROTOCOL_FAULT_CODES_H
 

@@ -1,12 +1,16 @@
 /**
   ******************************************************************************
   * @file    wave_app.hpp
-  * @brief   low_finger_wave 摆动指业务装配类声明（Layer 3 app/wave/）
-  * @details 1. 零全局实例、零堆分配、noexcept；
-  *          2. 装配 Layer 2 组件：sdk::encoder::Kth7823、sdk::motor::PwmMotorDriver、
-  *             sdk::temperature::NtcSensor 与 Low3_PidController_t；
-  *          3. 通过 Wave_HwOps_t + void *ctx 注入硬件，支持 PC 单测与 STM32G4 复用；
-  *          4. 输出前执行 isfinite() 防 NaN 检查（返回 STATUS_ERR_RANGE）与热保护切断。
+  * @brief   侧摆指（low_finger_wave）核心业务装配类声明（Layer 3）
+  * @details 架构职责：
+  *          - 作为侧摆指关节控制核心，零全局实例、零堆分配、noexcept；
+  *          - 装配 Layer 2 组件：Kth7823 磁编码器、PwmMotorDriver PWM 电机驱动、
+  *            NtcSensor 温度与热保护、Sdk_PidController_t 位置 PID；
+  *          - 通过纯 C 契约 Wave_HwOps_t + void *ctx 注入底层硬件，MCU 与 PC 单测共用。
+  * @note    用法说明：
+  *          1. 上层（wave_app_bridge.cpp 或单测）构造 WaveFingerApp 并调用 Init()；
+  *          2. CAN 收到目标角度或 PID 参数时调用 SetTargetAngleDeg() / SetPidGains()；
+  *          3. 1kHz 控制节拍调用 Step()，内部执行编码器采样、PID 解算、热保护门控与 PWM 输出。
   ******************************************************************************
   */
 #ifndef LOW3_APP_WAVE_APP_HPP

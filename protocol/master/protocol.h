@@ -1,3 +1,16 @@
+/**
+  ******************************************************************************
+  * @file    protocol.h
+  * @brief   主控板上位机 USB CustomHID 协议栈接口（Layer 3 protocol/master/）
+  * @details 架构职责：
+  *          - 定义上位机 64 字节 HID 报文帧头（0x55AA）、命令双缓冲结构体、
+  *            反馈快照结构体（Fb_Snapshot_t）及帧解析/组包接口；
+  *          - 指令码与参数 ID 契约统一引用 protocol/low3_usb_protocol.h。
+  * @note    用法说明：
+  *          1. USB CustomHID 接收回调调用协议解析函数（ISR 安全写入双缓冲）；
+  *          2. FreeRTOS 任务通过读双缓冲获取最新控制指令，并周期打包遥测快照经 USB 上传。
+  ******************************************************************************
+  */
 #ifndef __PROTOCOL_H
 #define __PROTOCOL_H
 

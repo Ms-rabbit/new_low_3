@@ -1,8 +1,14 @@
 /* USER CODE BEGIN Header */
 /**
   ******************************************************************************
-  * File Name          : app_freertos.c
-  * Description        : Code for freertos applications
+  * @file    app_freertos.c
+  * @brief   主控板（low_master）FreeRTOS 多任务调度入口（Layer 3）
+  * @details 任务架构与职责：
+  *          - USB 通信与协议解析任务：收发上位机 CustomHID 帧，分发控制/参数/OTA 指令；
+  *          - 运动规划与 CAN 下发任务（10ms 周期）：执行导纳柔顺控制、软限位保护并广播 5 轴指令；
+  *          - 状态监控与热管理任务：轮询关节掉线/故障码，通过 MasterApp_Bridge 驱动风扇与 RGB 灯；
+  *          - OTA 网关任务：处理主控自身 Bank2 升级与 5 个手指板 CAN 串行透传升级。
+  * @note    用法说明：由 app/master/main.c 在初始化外设后调用 MX_FREERTOS_Init() 创建任务。
   ******************************************************************************
   * @attention
   *

@@ -1,12 +1,17 @@
 /**
   ******************************************************************************
   * @file    bend_app.hpp
-  * @brief   low_finger_bend 弯曲指业务装配类声明（Layer 3 app/bend/）
-  * @details 1. 零全局实例、零堆分配、noexcept；
-  *          2. 装配 Layer 2 组件：sdk::encoder::Kth7823、sdk::temperature::NtcSensor
-  *             与五次多项式 S 曲线规划器 Low3_QuinticScurve_t；
-  *          3. 通过 Bend_HwOps_t + void *ctx 注入硬件，支持 PC 单测与 STM32G4 复用；
-  *          4. 输出前执行 isfinite() 防 NaN 检查（返回 STATUS_ERR_RANGE）与最大转速限幅。
+  * @brief   弯曲指（low_finger_bend）核心业务装配类声明（Layer 3）
+  * @details 架构职责：
+  *          - 作为弯曲指关节控制核心，零全局实例、零堆分配、noexcept；
+  *          - 装配 Layer 2 组件：Kth7823 磁编码器、NtcSensor 温度与热保护、
+  *            Sdk_QuinticScurve_t 五次 S 曲线规划器；
+  *          - 通过纯 C 契约 Bend_HwOps_t + void *ctx 注入底层硬件，MCU 与 PC 单测共用。
+  * @note    用法说明：
+  *          1. 上层（bend_app_bridge.cpp 或单测）构造 BendFingerApp 并调用 Init()；
+  *          2. CAN 收到位置指令时调用 SetTargetAngleDeg()，自动规划五次 S 曲线；
+  *          3. 1kHz 控制节拍调用 Step()，内部完成传感器采样、热保护门控、NaN 校验
+  *             与 TMC6460 目标转速下发。
   ******************************************************************************
   */
 #ifndef LOW3_APP_BEND_APP_HPP

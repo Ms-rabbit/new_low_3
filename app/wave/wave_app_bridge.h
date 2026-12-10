@@ -1,8 +1,16 @@
 /**
   ******************************************************************************
   * @file    wave_app_bridge.h
-  * @brief   low_finger_wave 全 SDK 业务桥接层（C11 契约，供 MCU 与 PC 单测共用）
-  * @details 统一装配 Layer 2 组件：Kth7823 + PwmMotorDriver + NtcSensor + Sdk_PidController。
+  * @brief   侧摆指（low_finger_wave）全 SDK 业务桥接层 C 接口（Layer 3）
+  * @details 架构职责：
+  *          - 为 C 语言入口（app/wave/main.c、protocol/wave/can_app.c）提供稳定 C11 API；
+  *          - 内部使用零堆静态存储装配 Kth7823、PwmMotorDriver、NtcSensor、
+  *            Sdk_PidController 与 WaveFingerApp。
+  * @note    典型调用顺序：
+  *          1. 上电调用 WaveApp_BridgeInit() 注入 Wave_HwOps_t 硬件操作表；
+  *          2. 1kHz 主循环调用 WaveApp_BridgeStep1kHz() 驱动位置闭环；
+  *          3. CAN 协议回调调用 WaveApp_BridgeSetTargetAngle() / WaveApp_BridgeGetSnapshot()
+  *             交互目标值与遥测数据。
   ******************************************************************************
   */
 #ifndef LOW3_APP_WAVE_APP_BRIDGE_H

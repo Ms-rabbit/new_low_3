@@ -1,9 +1,12 @@
 /**
   ******************************************************************************
   * @file    bsp_bend_hw.h
-  * @brief   low_finger_bend 极薄 STM32G431 硬件适配层（Layer 3 BSP）
-  * @details 仅实现纯 STM32 硬件原语（SPI1 极性切换收发、ADC/DAC 乒乓采样、
-  *          DRV_EN 引脚与 Page 63 零点 Flash 读写），不包含任何滤波、PID 或状态机。
+  * @brief   弯曲指极薄 STM32G431 硬件适配层接口（Layer 3 BSP）
+  * @details 架构职责：
+  *          - 将 CubeMX 生成的 STM32G431 外设封装为 Bend_HwOps_t 硬件原语；
+  *          - 仅处理 SPI1 极性切换收发（KTH7823 与 TMC6460 共用总线）、ADC/DAC 乒乓采样、
+  *            DRV_EN 功放使能及 Page 63 零点 Flash 读写，严禁包含任何控制算法或滤波。
+  * @note    用法说明：由 app/bend/main.c 在外设初始化后调用 BspBend_GetHwOps() 注入桥接层。
   ******************************************************************************
   */
 #ifndef LOW3_BSP_BEND_HW_ADAPTER_H

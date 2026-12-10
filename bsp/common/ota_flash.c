@@ -1,3 +1,13 @@
+/**
+  ******************************************************************************
+  * @file    ota_flash.c
+  * @brief   STM32G4 系列公共 OTA Flash 底层读写与 CRC32 校验实现（Layer 3 BSP）
+  * @details 实现标准 IEEE 802.3 CRC32（与 tools/pack_ota.py 完全一致）、STM32G4 双 Bank /
+  *          单 Bank 页擦写、硬件写保护检查以及跨复位 SRAM 标志操作。
+  * @note    用法说明：接口定义见 ota_flash.h，被 bootloader/、protocol/master/ota_master_gw.c
+  *          及 protocol/{bend,wave}/can_app.c 共用。
+  ******************************************************************************
+  */
 #include "ota_flash.h"
 #include <string.h>
 

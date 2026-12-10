@@ -1,7 +1,14 @@
 /**
   ******************************************************************************
   * @file    main.c
-  * @brief   low_finger_bend 弯曲指主程序入口（Layer 3 极薄装配：CubeMX HAL + bsp_bend_hw + BendApp_Bridge）
+  * @brief   弯曲指（low_finger_bend，STM32G431）固件主入口（Layer 3）
+  * @details 启动与运行流程：
+  *          1. 若编译定义了 VECT_TAB_OFFSET（OTA App 模式），优先重映射 SCB->VTOR；
+  *          2. 初始化 HAL、170MHz 系统时钟与 CubeMX 外设（SPI1/ADC/DAC/OPAMP/FDCAN/TIM）；
+  *          3. 加载 Flash Page 62 节点配置（BendNodeConfig_Init），确定本板 CAN ID 与限位；
+  *          4. 绑定极薄硬件层 bsp_bend_hw 与全 SDK 桥接层 BendApp_BridgeInit()；
+  *          5. 主循环按 1kHz 节拍执行闭环控制、CAN 收发、零点标定与 OTA 跳 Boot 处理。
+  * @note    对应 CMake 目标：low_finger_bend_{1,2,3}_{standalone,ota_app}（单固件通刷）。
   ******************************************************************************
   */
 

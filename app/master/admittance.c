@@ -1,9 +1,12 @@
 /**
   ******************************************************************************
   * @file    admittance.c
-  * @brief   三指五自由度灵巧手 - 弯曲指端导纳柔顺控制器薄适配层（委托 Layer 2 sdk::motion）
-  * @details 底层算法统一复用 firmware-sdk 的 sdk/motion/admittance_controller.h，
-  *          消除板卡仓重复算法实现，同时保持原 C 接口向后兼容。
+  * @brief   主控板弯曲指端二阶导纳柔顺控制薄适配实现（Layer 3）
+  * @details 架构职责：
+  *          - 底层求解器复用 Layer 2 sdk/motion/admittance_controller.h，消除板卡仓重复算法；
+  *          - 维护 3 路弯曲指的退让方向（ADM_OPEN_DIR）与上位机可调导纳参数数组。
+  * @note    用法说明：由 app/master/app_freertos.c 的运动规划任务周期调用，参数持久化
+  *          由 bsp/master/Src/flash_storage.c 读写。
   ******************************************************************************
   */
 

@@ -1,9 +1,16 @@
-/*!
-    \file       master_hw.h
-    \brief      low_master 主控板硬件操作表契约（纯 C11，零芯片头文件依赖）
-    \details    封装 FDCAN 下发、USB 上报、风扇/气泵 PWM、RGB 状态灯与毫秒时基，
-                由 bsp/ 下的 STM32G474 HAL 适配层实现并注入 app/。
-*/
+/**
+  ******************************************************************************
+  * @file    master_hw.h
+  * @brief   主控板板级硬件操作表契约（Layer 3 抽象接口，纯 C11，零芯片头文件依赖）
+  * @details 架构职责：
+  *          - 定义主控应用层（app/master/）访问底层外设的唯一函数指针表 Master_HwOps_t；
+  *          - 封装 FDCAN 下发、USB 上报、散热风扇/气泵 PWM、RGB 状态灯与毫秒时基，
+  *            使主控业务逻辑可在 PC 宿主机无硬件运行单元测试。
+  * @note    用法说明：
+  *          - 实板实现位于 bsp/master/Src/bsp_master_hw.c；
+  *          - PC 单测实现位于 tests/test_master_app.cpp 与 tests/test_bridges_e2e.cpp。
+  ******************************************************************************
+  */
 #ifndef LOW3_BSP_MASTER_HW_H
 #define LOW3_BSP_MASTER_HW_H
 

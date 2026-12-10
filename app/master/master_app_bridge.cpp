@@ -1,7 +1,11 @@
 /**
   ******************************************************************************
   * @file    master_app_bridge.cpp
-  * @brief   low_master 全 SDK 业务桥接层实现（零堆静态存储）
+  * @brief   主控板（low_master）全 SDK 业务桥接层实现（Layer 3）
+  * @details 架构职责：
+  *          - 通过 placement-new 在静态对齐缓冲区中实例化 MasterApp（零堆分配）；
+  *          - 将 C 接口调用转发给 MasterApp，供 FreeRTOS 任务与 PC 端到端测试共用。
+  * @note    用法说明：对外契约见 master_app_bridge.h，测试见 tests/test_bridges_e2e.cpp。
   ******************************************************************************
   */
 

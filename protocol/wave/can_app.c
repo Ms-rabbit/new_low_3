@@ -1,3 +1,14 @@
+/**
+  ******************************************************************************
+  * @file    can_app.c
+  * @brief   侧摆指节点 FDCAN 通信应用层实现（Layer 3 protocol/wave/）
+  * @details 架构职责：
+  *          - 解析主控下发的目标角度、PID 增益、使能、霍尔零点标定与 OTA 跳 Boot 指令；
+  *          - 通过 WaveApp_Bridge 接口驱动侧摆指闭环控制，并回传遥测反馈帧；
+  *          - 软限位默认范围 [-5, 90] deg，支持在线改配节点 ID 并落盘 Flash Page 62。
+  * @note    用法说明：接口声明见 protocol/wave/can_app.h，协议格式见 docs/can_communication_specification.md。
+  ******************************************************************************
+  */
 #include "can_app.h"
 
 #include <string.h>

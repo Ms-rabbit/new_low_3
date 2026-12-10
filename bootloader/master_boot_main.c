@@ -1,9 +1,14 @@
 /**
   ******************************************************************************
   * @file    master_boot_main.c
-  * @brief   STM32G474 主控 Bootloader 入口（0x08000000, 32KB）
-  * @details 直接接入 Layer 2 sdk::boot_record 与 ota_flash 硬件适配层：
-  *          负责试运行仲裁、向量表校验与安全跳转至 Bank1 App 区（0x08008000）。
+  * @brief   主控板 Bootloader 主入口（STM32G474，0x08000000，32KB）
+  * @details 架构职责：
+  *          - 位于 STM32G474 复位向量入口（Layer 3 独立可执行程序，CMake 目标 master_boot）；
+  *          - 直接调用 Layer 2 sdk::boot_record（BootRecord_MakeStore / BootRecord_AdvanceTrial）
+  *            与 bsp/common/ota_flash 实现双 Bank 试运行计数、超时自动回滚、Bank2->Bank1 搬运；
+  *          - 校验 Bank1 App（0x08008000）栈顶与复位向量合法后关中断并安全跳转。
+  * @note    用法说明：OTA 模式时，先烧录 master_boot.bin 到 0x08000000，再烧录或
+  *          通过上位机推送 low_master_ota_app.ota（链接地址 0x08008000）。
   ******************************************************************************
   */
 
