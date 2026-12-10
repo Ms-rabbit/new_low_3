@@ -86,7 +86,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                 if (RxHeader.DataLength >= FDCAN_DLC_BYTES_16) {
                     memcpy(&mid_target, &RxData[9], sizeof(float));
                 }
-                if (target_value >= -110.0f && target_value <= 90.0f) {
+                if (target_value >= -100.0f && target_value <= 30.0f) {
                     BendApp_Bridge_SetDualStageTarget(target_value, mid_target);
                 }
             }

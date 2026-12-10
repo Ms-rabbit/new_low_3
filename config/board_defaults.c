@@ -20,12 +20,12 @@
   */
 
 static const Low3_JointBoardConfig_t s_factory_defaults[] = {
-    /* node_id,          rx_id,  tx_id,  min,    max,   dir */
-    {LOW3_NODE_BEND_1, 0x481U, 0x101U, 0.0f, 90.0f, 1},
-    {LOW3_NODE_BEND_2, 0x482U, 0x102U, 0.0f, 90.0f, 1},
-    {LOW3_NODE_BEND_3, 0x483U, 0x103U, 0.0f, 90.0f, 1},
-    {LOW3_NODE_WAVE_4, 0x484U, 0x104U, -30.0f, 30.0f, 1},
-    {LOW3_NODE_WAVE_5, 0x485U, 0x105U, -30.0f, 30.0f, -1},
+    /* node_id,          rx_id,  tx_id,   min,     max,   dir */
+    {LOW3_NODE_BEND_1, 0x481U, 0x101U, -100.0f, 30.0f, 1},
+    {LOW3_NODE_BEND_2, 0x482U, 0x102U, -100.0f, 30.0f, 1},
+    {LOW3_NODE_BEND_3, 0x483U, 0x103U, -100.0f, 30.0f, 1},
+    {LOW3_NODE_WAVE_4, 0x484U, 0x104U, -5.0f,   90.0f, 1},
+    {LOW3_NODE_WAVE_5, 0x485U, 0x105U, -5.0f,   90.0f, -1},
 };
 
 /**

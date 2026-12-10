@@ -57,10 +57,11 @@ TEST(Low3BoardConfigStoreTest, EmptyFlashFallsBackToDefaultThenPersistsTunedPara
               STATUS_OK);
     EXPECT_TRUE(used_default);
     EXPECT_EQ(cfg.node_id, LOW3_NODE_BEND_2);
-    EXPECT_FLOAT_EQ(cfg.pos_max_deg, 90.0f);
+    EXPECT_FLOAT_EQ(cfg.pos_min_deg, -100.0f);
+    EXPECT_FLOAT_EQ(cfg.pos_max_deg, 30.0f);
 
     /* 2. 在线单独微调 BEND_2 参数并落盘 */
-    cfg.pos_max_deg = 82.5f;
+    cfg.pos_max_deg = 25.5f;
     cfg.motor_dir = -1;
     ASSERT_EQ(Low3_BoardConfig_Save(&ops, &flash, kBaseAddr, kSectorSize, &cfg), STATUS_OK);
 
@@ -72,7 +73,7 @@ TEST(Low3BoardConfigStoreTest, EmptyFlashFallsBackToDefaultThenPersistsTunedPara
               STATUS_OK);
     EXPECT_FALSE(used_default);
     EXPECT_EQ(reloaded.node_id, LOW3_NODE_BEND_2);
-    EXPECT_FLOAT_EQ(reloaded.pos_max_deg, 82.5f);
+    EXPECT_FLOAT_EQ(reloaded.pos_max_deg, 25.5f);
     EXPECT_EQ(reloaded.motor_dir, -1);
 }
 
