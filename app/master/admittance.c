@@ -63,8 +63,10 @@ float Adm_Step(uint8_t joint_idx, float f_meas, float f_ref, uint32_t now_ms)
     params.damp_b = B;
     params.stiff_k = K;
     params.lpf_alpha = ADM_FORCE_LPF_ALPHA;
-    params.max_vel_deg_s = ADM_MAX_VEL_DEG_S;
-    params.max_offset_deg = (g_adm_max_offset_deg > 0.0f) ? g_adm_max_offset_deg : 0.0f;
+    params.max_vel = ADM_MAX_VEL_DEG_S;
+    params.min_offset = 0.0f;
+    params.max_offset = (g_adm_max_offset_deg > 0.0f) ? g_adm_max_offset_deg : 0.0f;
+    params.unilateral_positive_only = true;
     params.dt_max_s = ADM_DT_MAX_S;
 
     float offset_deg = s_adm[joint_idx].x;

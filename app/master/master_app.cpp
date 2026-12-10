@@ -172,8 +172,10 @@ Status_t MasterHandApp::stepAdmittance(uint8_t joint_idx,
     sdk_params.damp_b = adm_params_.damp_b;
     sdk_params.stiff_k = adm_params_.stiff_k;
     sdk_params.lpf_alpha = adm_params_.lpf_alpha;
-    sdk_params.max_vel_deg_s = adm_params_.max_vel_deg_s;
-    sdk_params.max_offset_deg = adm_params_.max_offset_deg;
+    sdk_params.max_vel = adm_params_.max_vel_deg_s;
+    sdk_params.min_offset = 0.0f;
+    sdk_params.max_offset = adm_params_.max_offset_deg;
+    sdk_params.unilateral_positive_only = true;
     sdk_params.dt_max_s = adm_params_.dt_max_s;
 
     const Status_t st = Sdk_Admittance_Step(

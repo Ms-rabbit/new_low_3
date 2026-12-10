@@ -117,14 +117,14 @@ void Protocol_BindUsbBus(UsbHidBus_t *bus)
 {
     s_usb_hid_bus = bus;
     if (bus != NULL) {
-        UsbHidBus_RegisterRxNotifyCallback(bus, s_on_usb_hid_rx, NULL);
+        UsbHidBus_BindRxNotify(bus, s_on_usb_hid_rx, NULL);
     }
 }
 
 void Protocol_SendPacket(uint8_t *data, uint16_t len)
 {
     if (s_usb_hid_bus != NULL) {
-        (void)UsbHidBus_SendReport(s_usb_hid_bus, data, len);
+        (void)UsbHidBus_Transmit(s_usb_hid_bus, data, len);
     }
 }
 

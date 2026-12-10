@@ -234,6 +234,8 @@ static const UsbHidHwOps_t s_usb_hid_hw_ops = {
   .is_tx_ready = NULL,
 };
 
+static uint8_t s_master_usb_rx_buf[9U * USBD_CUSTOMHID_OUTREPORT_BUF_SIZE];
+static UsbHidBus_SlotMeta_t s_master_usb_rx_meta[9U];
 static UsbHidBus_t s_master_usb_hid_bus;
 
 UsbHidBus_t *BspMaster_GetUsbHidBus(void)
@@ -243,6 +245,9 @@ UsbHidBus_t *BspMaster_GetUsbHidBus(void)
       .hw_ops = &s_usb_hid_hw_ops,
       .hw_ctx = NULL,
       .report_size = USBD_CUSTOMHID_OUTREPORT_BUF_SIZE,
+      .rx_storage_buf = s_master_usb_rx_buf,
+      .rx_meta_buf = s_master_usb_rx_meta,
+      .rx_slot_count = 9U,
     };
     (void)UsbHidBus_Init(&s_master_usb_hid_bus, &cfg);
     (void)UsbHidBus_Start(&s_master_usb_hid_bus);

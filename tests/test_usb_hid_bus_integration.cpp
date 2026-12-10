@@ -16,6 +16,8 @@
 
 namespace {
 
+constexpr size_t kTestRxSlots = 9U;
+
 struct FakeStm32UsbHid {
     bool endpoint_ready = true;
     uint32_t tx_packets = 0U;
@@ -68,20 +70,22 @@ void onUsbHidReportRx(void *user_ctx, const uint8_t *report, uint16_t len, uint3
         ack[1] = 0x55U;
         ack[2] = 0x04U;
         ack[3] = report[3];
-        (void)UsbHidBus_SendReport(mock->bus, ack, sizeof(ack));
+        (void)UsbHidBus_Transmit(mock->bus, ack, sizeof(ack));
     }
 }
 
 TEST(Low3UsbHidIntegrationTest, Dispatches64ByteProtocolFrameAndRepliesViaBus) {
     FakeStm32UsbHid stm32_usb{};
     UsbHidBus_t bus{};
-    UsbHidBus_Config_t cfg{&kFakeStm32UsbOps, &stm32_usb, 64U};
-    ASSERT_EQ(UsbHidBus_Init(&bus, &cfg), USB_HID_BUS_OK);
-    ASSERT_EQ(UsbHidBus_Start(&bus), USB_HID_BUS_OK);
+    uint8_t rx_storage[kTestRxSlots * 64U]{};
+    UsbHidBus_SlotMeta_t rx_meta[kTestRxSlots]{};
+    UsbHidBus_Config_t cfg{&kFakeStm32UsbOps, &stm32_usb, 64U, rx_storage, rx_meta, kTestRxSlots};
+    ASSERT_EQ(UsbHidBus_Init(&bus, &cfg), STATUS_OK);
+    ASSERT_EQ(UsbHidBus_Start(&bus), STATUS_OK);
 
     ProtocolHandlerMock proto{};
     proto.bus = &bus;
-    UsbHidBus_RegisterRxNotifyCallback(&bus, onUsbHidReportRx, &proto);
+    UsbHidBus_BindRxNotify(&bus, onUsbHidReportRx, &proto);
 
     /* 构造 64 字节上位机控制帧 */
     uint8_t rx_frame[64]{};
@@ -104,27 +108,30 @@ TEST(Low3UsbHidIntegrationTest, Dispatches64ByteProtocolFrameAndRepliesViaBus) {
     EXPECT_EQ(stm32_usb.last_tx_report[1], 0x55U);
     EXPECT_EQ(stm32_usb.last_tx_report[3], static_cast<uint8_t>(LOW3_CMD_TARGET_CTRL));
 
-    /* 验证任务侧也可从环形队列 Pop 同一帧做异步记录/审计 */
-    UsbHidBus_Report_t popped{};
-    ASSERT_EQ(UsbHidBus_PopRxReport(&bus, &popped), USB_HID_BUS_OK);
-    EXPECT_EQ(popped.len, 64U);
-    EXPECT_EQ(popped.data[3], static_cast<uint8_t>(LOW3_CMD_TARGET_CTRL));
+    /* 验证任务侧也可从环形队列 Receive 同一帧做异步记录/审计 */
+    uint8_t popped[64]{};
+    uint16_t popped_len = 0U;
+    ASSERT_TRUE(UsbHidBus_Receive(&bus, popped, sizeof(popped), &popped_len, nullptr));
+    EXPECT_EQ(popped_len, 64U);
+    EXPECT_EQ(popped[3], static_cast<uint8_t>(LOW3_CMD_TARGET_CTRL));
 }
 
 TEST(Low3UsbHidIntegrationTest, HandlesEndpointBusyBackpressureCleanly) {
     FakeStm32UsbHid stm32_usb{};
     UsbHidBus_t bus{};
-    UsbHidBus_Config_t cfg{&kFakeStm32UsbOps, &stm32_usb, 64U};
-    ASSERT_EQ(UsbHidBus_Init(&bus, &cfg), USB_HID_BUS_OK);
-    ASSERT_EQ(UsbHidBus_Start(&bus), USB_HID_BUS_OK);
+    uint8_t rx_storage[kTestRxSlots * 64U]{};
+    UsbHidBus_SlotMeta_t rx_meta[kTestRxSlots]{};
+    UsbHidBus_Config_t cfg{&kFakeStm32UsbOps, &stm32_usb, 64U, rx_storage, rx_meta, kTestRxSlots};
+    ASSERT_EQ(UsbHidBus_Init(&bus, &cfg), STATUS_OK);
+    ASSERT_EQ(UsbHidBus_Start(&bus), STATUS_OK);
 
     stm32_usb.endpoint_ready = false;
     uint8_t tx_frame[64]{0xAAU, 0x55U, 0x04U, static_cast<uint8_t>(LOW3_CMD_PARAM_READ)};
-    EXPECT_EQ(UsbHidBus_SendReport(&bus, tx_frame, sizeof(tx_frame)), USB_HID_BUS_ERR_BUSY);
+    EXPECT_EQ(UsbHidBus_Transmit(&bus, tx_frame, sizeof(tx_frame)), STATUS_ERR_BUSY);
     EXPECT_EQ(stm32_usb.tx_packets, 0U);
 
     stm32_usb.endpoint_ready = true;
-    EXPECT_EQ(UsbHidBus_SendReport(&bus, tx_frame, sizeof(tx_frame)), USB_HID_BUS_OK);
+    EXPECT_EQ(UsbHidBus_Transmit(&bus, tx_frame, sizeof(tx_frame)), STATUS_OK);
     EXPECT_EQ(stm32_usb.tx_packets, 1U);
 
     UsbHidBus_Stats_t stats{};

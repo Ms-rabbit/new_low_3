@@ -176,7 +176,7 @@ WaveFingerApp::WaveFingerApp(const Low3_JointBoardConfig_t &cfg,
       hw_ctx_(hw_ctx),
       kth_hw_ops_{nullptr, &WaveFingerApp::encSpiXfer},
       pwm_hw_ops_{nullptr, &WaveFingerApp::pwmSetEnable, &WaveFingerApp::pwmSetDirection,
-                  &WaveFingerApp::pwmSetDuty},
+                  &WaveFingerApp::pwmSetDuty, nullptr},
       temp_hw_ops_{nullptr, &WaveFingerApp::tempReadRaw},
       encoder_(kth_hw_ops_, this, makeEncoderCfg()),
       motor_(pwm_hw_ops_, this, makeMotorCfg(cfg)),
@@ -190,7 +190,7 @@ WaveFingerApp::WaveFingerApp(const Low3_JointBoardConfig_t &cfg,
     pid_.lim_min_int = -static_cast<float>(kMaxPwmDuty);
     pid_.lim_max_int = static_cast<float>(kMaxPwmDuty);
     pid_.sample_time_s = kDefaultSampleTimeS;
-    pid_.is_angle = false;
+    pid_.wrap_period = 0.0f;
     (void)Sdk_Pid_Init(&pid_);
 
     const bool enc_ok = encoder_.init();
