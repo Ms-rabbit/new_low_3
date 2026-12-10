@@ -1,42 +1,45 @@
 # ==============================================================================
-# low_3 板卡应用仓（Layer 3）GitLab CI 流水线模板
-# 对齐 firmware-sdk 与 04_软件规范.docx（运行于项目负责人本地 PC GitLab Runner）
+# new_low_3 板卡应用仓（Layer 3）GitLab CI 流水线
+# 兼容 GitLab CE 11.x+ & Linux Shell Runner (tags: [firmware-sdk])
 # ==============================================================================
 
 stages:
   - check
-  - build
   - test
+  - build
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
 
-# 1. 静态红线 / 格式检查（增量）
-code_quality:
+# 1. 静态架构红线与仓库卫生检查
+redline-check:
   stage: check
+  tags:
+    - firmware-sdk
   script:
-    - python tools/check_redlines.py
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "main"'
+    - python3 tools/check_redlines.py
 
 # 2. PC 宿主机单测（GoogleTest / CTest）
-host_unit_tests:
+host-unit-tests:
   stage: test
+  tags:
+    - firmware-sdk
   script:
-    - cmake --preset host-mingw
-    - cmake --build --preset host-mingw
-    - ctest --preset host-mingw --output-on-failure
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "main"'
+    - cmake --preset host-linux
+    - cmake --build --preset host-linux --parallel
+    - ctest --preset host-linux --output-on-failure
 
-# 3. ARM Cortex-M4F 交叉编译校验（STM32G474 / STM32G431）
-arm_m4f_build:
+# 3. ARM Cortex-M4F 交叉编译校验（14 个 STM32G4 固件 + 6 个 .ota 包）
+arm-m4f-build:
   stage: build
+  tags:
+    - firmware-sdk
   script:
-    - cmake --preset arm-cortex-m4f
-    - cmake --build --preset arm-cortex-m4f
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "main"'
+    - cmake --preset arm-release-linux
+    - cmake --build --preset arm-release-linux --parallel
+  artifacts:
+    expire_in: 7 days
+    paths:
+      - build/arm-release-linux/firmware/*.bin
+      - build/arm-release-linux/firmware/*.hex
+      - build/arm-release-linux/firmware/ota/*.ota

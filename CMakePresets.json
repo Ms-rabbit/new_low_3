@@ -16,6 +16,15 @@
       }
     },
     {
+      "name": "host-linux",
+      "displayName": "PC Host Unit Tests (Linux GCC + GoogleTest)",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/host-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    },
+    {
       "name": "arm-debug",
       "displayName": "STM32G4 Debug (-O0 -g3, Cortex-M4F)",
       "generator": "MinGW Makefiles",
@@ -34,6 +43,16 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
+    },
+    {
+      "name": "arm-release-linux",
+      "displayName": "STM32G4 Release Linux CI (-O2, Cortex-M4F)",
+      "generator": "Unix Makefiles",
+      "toolchainFile": "${sourceDir}/target/arm-cortex-m4f.cmake",
+      "binaryDir": "${sourceDir}/build/arm-release-linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     }
   ],
   "buildPresets": [
@@ -41,6 +60,10 @@
       "name": "host-mingw",
       "configurePreset": "host-mingw",
       "jobs": 8
+    },
+    {
+      "name": "host-linux",
+      "configurePreset": "host-linux"
     },
     {
       "name": "arm-debug",
@@ -51,12 +74,23 @@
       "name": "arm-release",
       "configurePreset": "arm-release",
       "jobs": 8
+    },
+    {
+      "name": "arm-release-linux",
+      "configurePreset": "arm-release-linux"
     }
   ],
   "testPresets": [
     {
       "name": "host-mingw",
       "configurePreset": "host-mingw",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "host-linux",
+      "configurePreset": "host-linux",
       "output": {
         "outputOnFailure": true
       }
