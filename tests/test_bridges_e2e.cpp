@@ -5,6 +5,7 @@
 
 #include "bend_app_bridge.h"
 #include "low3_can_protocol.h"
+#include "master_app_bridge.h"
 #include "wave_app_bridge.h"
 
 namespace {
@@ -221,4 +222,60 @@ TEST(Low3BridgesE2ETest, WaveBridgeControlsPwmComputesRelativeAngleAndCutsOnOver
     }
     EXPECT_EQ(st, STATUS_ERR_FAULT);
     EXPECT_FALSE(hw.motor_en);
+}
+
+namespace {
+
+struct FakeMasterHw {
+    uint16_t fan_duty = 0U;
+    uint8_t rgb[3] = {0U, 0U, 0U};
+};
+
+Status_t fakeMasterFan(void *ctx, uint16_t duty) {
+    static_cast<FakeMasterHw *>(ctx)->fan_duty = duty;
+    return STATUS_OK;
+}
+
+Status_t fakeMasterRgb(void *ctx, uint8_t r, uint8_t g, uint8_t b) {
+    auto *hw = static_cast<FakeMasterHw *>(ctx);
+    hw->rgb[0] = r;
+    hw->rgb[1] = g;
+    hw->rgb[2] = b;
+    return STATUS_OK;
+}
+
+}  // namespace
+
+TEST(Low3BridgesE2ETest, MasterBridgeControlsFanRgbAndAdmittance) {
+    FakeMasterHw hw{};
+    Master_HwOps_t ops{};
+    ops.set_fan_duty = &fakeMasterFan;
+    ops.set_rgb = &fakeMasterRgb;
+
+    ASSERT_EQ(MasterApp_Bridge_Init(&ops, &hw), STATUS_OK);
+
+    /* 1. 手动风扇占空比与温控曲线 */
+    ASSERT_EQ(MasterApp_Bridge_SetFanDuty(350U), STATUS_OK);
+    EXPECT_EQ(hw.fan_duty, 350U);
+    EXPECT_EQ(MasterApp_Bridge_UpdateFanByTemp(75.0f), 1000U);
+    EXPECT_EQ(hw.fan_duty, 1000U);
+
+    /* 2. RGB 三色映射（Yellow = R+G, Off = 0） */
+    ASSERT_EQ(MasterApp_Bridge_SetRgbColor(MASTER_RGB_YELLOW), STATUS_OK);
+    EXPECT_EQ(hw.rgb[0], 255U);
+    EXPECT_EQ(hw.rgb[1], 255U);
+    EXPECT_EQ(hw.rgb[2], 0U);
+    ASSERT_EQ(MasterApp_Bridge_SetRgbColor(MASTER_RGB_OFF), STATUS_OK);
+    EXPECT_EQ(hw.rgb[0], 0U);
+    EXPECT_EQ(hw.rgb[1], 0U);
+    EXPECT_EQ(hw.rgb[2], 0U);
+
+    /* 3. 二阶导纳经由 sdk::motion 产生退让角 */
+    MasterApp_Bridge_ResetAdmittance(0U, 1000U);
+    float off = 0.0f;
+    for (uint32_t t = 1010U; t <= 1200U; t += 10U) {
+        off = MasterApp_Bridge_StepAdmittance(0U, 6.0f, 1.0f, t);
+    }
+    EXPECT_GT(off, 0.5f);
+    EXPECT_FLOAT_EQ(MasterApp_Bridge_GetAdmittanceOffset(0U), off);
 }

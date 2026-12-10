@@ -29,8 +29,7 @@
 #include "protocol.h"
 #include "admittance.h"
 #include "flash_storage.h"
-#include "RGB.h"
-#include "pump_fan.h"
+#include "master_app_bridge.h"
 #include "can_app.h"
 #include "sensor_conversion.h"
 #include "ota_master_gw.h"
@@ -1396,7 +1395,7 @@ void StartMotionPlanTask(void *argument)
 void StartPumpControlTask(void *argument)
 {
   /* USER CODE BEGIN StartPumpControlTask */
-  PWM_FAN_Init();
+  (void)MasterApp_Bridge_SetFanDuty(100U);
   Cmd_Snapshot_t cmd;
   
   /* Infinite loop */

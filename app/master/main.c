@@ -26,6 +26,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "bsp_master_hw.h"
 #include "can_app.h"
 #include "master_app_bridge.h"
 #include "ota_shared.h"
@@ -101,7 +102,8 @@ int main(void)
   MX_FDCAN2_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
-  MasterApp_Bridge_Init();
+  BspMaster_FanPwmStart();
+  (void)MasterApp_Bridge_Init(BspMaster_GetHwOps(), NULL);
   CAN_App_Host_Init();
   MX_USB_Device_Init();
   /* USER CODE END 2 */

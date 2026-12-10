@@ -1,7 +1,7 @@
 /**
   ******************************************************************************
   * @file    master_app_bridge.cpp
-  * @brief   low_master MCU C 入口到 Layer 3 MasterHandApp (C++) 的零堆桥接实现
+  * @brief   low_master 全 SDK 业务桥接层实现（零堆静态存储）
   ******************************************************************************
   */
 
@@ -13,43 +13,41 @@
 
 namespace {
 
-struct MasterBridgeCtx {
-    uint16_t fan_duty = 0U;
-    uint8_t rgb[3] = {0U, 0U, 0U};
-};
-
-MasterBridgeCtx g_master_ctx{};
 alignas(low3::app::MasterHandApp) uint8_t g_master_app_storage[sizeof(low3::app::MasterHandApp)];
 low3::app::MasterHandApp *g_master_app = nullptr;
 
-Status_t hwSetFanDuty(void *ctx, uint16_t duty_permille) {
-    if (ctx == nullptr) {
-        return STATUS_ERR_PARAM;
+sdk::periph::RgbColor mapColor(MasterBridge_RgbColor_t c) noexcept {
+    switch (c) {
+        case MASTER_RGB_RED:
+            return sdk::periph::RgbColor::Red;
+        case MASTER_RGB_GREEN:
+            return sdk::periph::RgbColor::Green;
+        case MASTER_RGB_BLUE:
+            return sdk::periph::RgbColor::Blue;
+        case MASTER_RGB_YELLOW:
+            return sdk::periph::RgbColor::Yellow;
+        case MASTER_RGB_MAGENTA:
+            return sdk::periph::RgbColor::Magenta;
+        case MASTER_RGB_CYAN:
+            return sdk::periph::RgbColor::Cyan;
+        case MASTER_RGB_WHITE:
+            return sdk::periph::RgbColor::White;
+        case MASTER_RGB_OFF:
+        default:
+            return sdk::periph::RgbColor::Off;
     }
-    static_cast<MasterBridgeCtx *>(ctx)->fan_duty = duty_permille;
-    return STATUS_OK;
-}
-
-Status_t hwSetRgb(void *ctx, uint8_t r, uint8_t g, uint8_t b) {
-    if (ctx == nullptr) {
-        return STATUS_ERR_PARAM;
-    }
-    auto *c = static_cast<MasterBridgeCtx *>(ctx);
-    c->rgb[0] = r;
-    c->rgb[1] = g;
-    c->rgb[2] = b;
-    return STATUS_OK;
 }
 
 }  // namespace
 
 extern "C" {
 
-void MasterApp_Bridge_Init(void) {
-    Master_HwOps_t hw{};
-    hw.set_fan_duty = &hwSetFanDuty;
-    hw.set_rgb = &hwSetRgb;
-    g_master_app = new (g_master_app_storage) low3::app::MasterHandApp(hw, &g_master_ctx);
+Status_t MasterApp_Bridge_Init(const Master_HwOps_t *hw, void *hw_ctx) {
+    if (hw == nullptr) {
+        return STATUS_ERR_PARAM;
+    }
+    g_master_app = new (g_master_app_storage) low3::app::MasterHandApp(*hw, hw_ctx);
+    return STATUS_OK;
 }
 
 void MasterApp_Bridge_ResetAdmittance(uint8_t joint_idx, uint32_t now_ms) {
@@ -79,6 +77,13 @@ float MasterApp_Bridge_GetAdmittanceOffset(uint8_t joint_idx) {
     return (g_master_app != nullptr) ? g_master_app->admittanceOffset(joint_idx) : 0.0f;
 }
 
+Status_t MasterApp_Bridge_SetFanDuty(uint16_t duty_permille) {
+    if (g_master_app == nullptr) {
+        return STATUS_ERR_PARAM;
+    }
+    return g_master_app->setFanDuty(duty_permille);
+}
+
 uint16_t MasterApp_Bridge_UpdateFanByTemp(float max_temp_deg_c) {
     if (g_master_app == nullptr) {
         return 0U;
@@ -86,6 +91,13 @@ uint16_t MasterApp_Bridge_UpdateFanByTemp(float max_temp_deg_c) {
     uint16_t duty = 0U;
     (void)g_master_app->updateFanByTemperature(max_temp_deg_c, &duty);
     return duty;
+}
+
+Status_t MasterApp_Bridge_SetRgbColor(MasterBridge_RgbColor_t color) {
+    if (g_master_app == nullptr) {
+        return STATUS_ERR_PARAM;
+    }
+    return g_master_app->setStatusColor(mapColor(color));
 }
 
 }  // extern "C"

@@ -343,12 +343,10 @@ target_compile_options(stm32g4_vendor_master PRIVATE ${VENDOR_SUPPRESS_WARNINGS}
 
 add_library(low_master_core OBJECT
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/common/ota_flash.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/master/Src/bsp_master_hw.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/master/Src/fdcan.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/master/Src/flash_storage.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/master/Src/gpio.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/master/Src/pump_fan.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/master/Src/RGB.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/bsp/master/Src/sensor_conversion.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/master/Src/stm32g4xx_hal_msp.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/master/Src/stm32g4xx_hal_timebase_tim.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/bsp/master/Src/stm32g4xx_it.c"
@@ -364,6 +362,7 @@ add_library(low_master_core OBJECT
     "${CMAKE_CURRENT_SOURCE_DIR}/protocol/master/protocol.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/app/master/admittance.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/app/master/app_freertos.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/app/master/sensor_conversion.c"
 )
 target_compile_definitions(low_master_core PRIVATE USE_HAL_DRIVER STM32G474xx)
 target_include_directories(low_master_core PRIVATE ${MASTER_INCLUDE_DIRS})
