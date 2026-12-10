@@ -17,23 +17,6 @@ namespace low3::app {
 namespace {
 
 /**
-  * @brief  将单精度浮点数值安全钳位在 [lo, hi] 区间内
-  * @param  val: 待限幅数值
-  * @param  lo:  下限
-  * @param  hi:  上限
-  * @retval 限幅后的浮点值
-  */
-float clampFloat(float val, float lo, float hi) noexcept {
-    if (val < lo) {
-        return lo;
-    }
-    if (val > hi) {
-        return hi;
-    }
-    return val;
-}
-
-/**
   * @brief  生成主控板散热风扇默认温控调速曲线配置（35°C 起调，70°C 满速）
   * @retval sdk::periph::PwmFanConfig 配置结构体
   */
@@ -137,11 +120,9 @@ Status_t MasterHandApp::resetAdmittance(uint8_t joint_idx, uint32_t now_ms) noex
     if (joint_idx >= kBendJointCount) {
         return STATUS_ERR_PARAM;
     }
-    adm_[joint_idx] = AdmittanceState{};
-    adm_[joint_idx].last_tick_ms = now_ms;
-    adm_[joint_idx].initialized = true;
+    const Status_t st = Sdk_Admittance_Reset(&adm_[joint_idx], now_ms);
     publishSnapshot(now_ms);
-    return STATUS_OK;
+    return st;
 }
 
 /**
@@ -154,15 +135,13 @@ Status_t MasterHandApp::freezeAdmittance(uint8_t joint_idx, uint32_t now_ms) noe
     if (joint_idx >= kBendJointCount) {
         return STATUS_ERR_PARAM;
     }
-    adm_[joint_idx].v = 0.0f;
-    adm_[joint_idx].a = 0.0f;
-    adm_[joint_idx].last_tick_ms = now_ms;
+    const Status_t st = Sdk_Admittance_Freeze(&adm_[joint_idx], now_ms);
     publishSnapshot(now_ms);
-    return STATUS_OK;
+    return st;
 }
 
 /**
-  * @brief  单步半隐式欧拉法求解二阶导纳方程并发布最新无锁快照
+  * @brief  单步半隐式欧拉法求解二阶导纳方程并发布最新无锁快照（委托 sdk::motion）
   * @param  joint_idx:      弯曲关节索引 (0..2)
   * @param  f_meas_n:       实测接触力 (N)
   * @param  f_ref_n:        期望接触力 (N)
@@ -183,54 +162,20 @@ Status_t MasterHandApp::stepAdmittance(uint8_t joint_idx,
         *out_offset_deg = adm_[joint_idx].x;
         return STATUS_ERR_PARAM;
     }
-    if (!std::isfinite(f_meas_n) || !std::isfinite(f_ref_n)) {
-        (void)freezeAdmittance(joint_idx, now_ms);
-        *out_offset_deg = adm_[joint_idx].x;
-        return STATUS_ERR_RANGE;
-    }
 
-    AdmittanceState &st = adm_[joint_idx];
-    if (!st.initialized) {
-        st.last_tick_ms = now_ms;
-        st.f_filt = f_meas_n;
-        st.initialized = true;
-        *out_offset_deg = 0.0f;
-        publishSnapshot(now_ms);
-        return STATUS_OK;
-    }
+    Sdk_AdmittanceParams_t sdk_params{};
+    sdk_params.mass_m = adm_params_.mass_m;
+    sdk_params.damp_b = adm_params_.damp_b;
+    sdk_params.stiff_k = adm_params_.stiff_k;
+    sdk_params.lpf_alpha = adm_params_.lpf_alpha;
+    sdk_params.max_vel_deg_s = adm_params_.max_vel_deg_s;
+    sdk_params.max_offset_deg = adm_params_.max_offset_deg;
+    sdk_params.dt_max_s = adm_params_.dt_max_s;
 
-    /* 无符号减法防 32 位时间戳回绕 */
-    const uint32_t dt_ms = static_cast<uint32_t>(now_ms - st.last_tick_ms);
-    st.last_tick_ms = now_ms;
-    const float dt_s = clampFloat(static_cast<float>(dt_ms) * 0.001f, 0.0f, adm_params_.dt_max_s);
-    if (dt_s <= 0.0f) {
-        *out_offset_deg = st.x;
-        return STATUS_OK;
-    }
-
-    /* 一阶低通滤波测力 */
-    st.f_filt = adm_params_.lpf_alpha * f_meas_n + (1.0f - adm_params_.lpf_alpha) * st.f_filt;
-    const float f_err = st.f_filt - f_ref_n;
-
-    /* 半隐式欧拉求解: M*a + B*v + K*x = f_err */
-    const float acc = (f_err - adm_params_.damp_b * st.v - adm_params_.stiff_k * st.x) /
-                      adm_params_.mass_m;
-    if (!std::isfinite(acc)) {
-        (void)freezeAdmittance(joint_idx, now_ms);
-        *out_offset_deg = st.x;
-        return STATUS_ERR_RANGE;
-    }
-
-    st.a = acc;
-    st.v = clampFloat(st.v + st.a * dt_s, -adm_params_.max_vel_deg_s, adm_params_.max_vel_deg_s);
-    st.x = clampFloat(st.x + st.v * dt_s, 0.0f, adm_params_.max_offset_deg);
-    if (st.x <= 0.0f && st.v < 0.0f) {
-        st.v = 0.0f;
-    }
-
+    const Status_t st = Sdk_Admittance_Step(
+        &adm_[joint_idx], &sdk_params, f_meas_n, f_ref_n, now_ms, out_offset_deg);
     publishSnapshot(now_ms);
-    *out_offset_deg = st.x;
-    return STATUS_OK;
+    return st;
 }
 
 /**

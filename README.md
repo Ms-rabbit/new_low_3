@@ -1,6 +1,6 @@
 # new_low_3 三指五自由度灵巧手固件仓（Layer 3）
 
-本仓库为 **Layer 3 板卡应用仓**（STM32G474 主控 + STM32G431 弯曲/侧摆节点），通过 Git Submodule 接入 `firmware-sdk`（`modules/sdk`，锁定 `v0.2.0`），采用 **纯 CMake + ARM GNU Toolchain + GoogleTest** 双目标同源构建工作流，一次产出 **Bootloader + Standalone（直烧调试）+ OTA App（自动打包 `.ota`）** 全部固件。
+本仓库为 **Layer 3 板卡应用仓**（STM32G474 主控 + STM32G431 弯曲/侧摆节点），通过 Git Submodule 接入 `firmware-sdk`（`modules/sdk`，锁定 `v0.3.0`，含 `sdk::motion` PID / 五次 S 曲线 / 二阶导纳通用算法），采用 **纯 CMake + ARM GNU Toolchain + GoogleTest** 双目标同源构建工作流，一次产出 **Bootloader + Standalone（直烧调试）+ OTA App（自动打包 `.ota`）** 全部固件。
 
 ---
 
@@ -12,8 +12,7 @@ new_low_3/
 ├── CMakePresets.json                # 构建预设：host-mingw / arm-debug / arm-release
 ├── cmake/
 │   └── firmware_targets.cmake       # 14 个 STM32G4 固件目标 + 自动 .bin/.hex/.ota 打包规则
-├── app/                             # Layer 3 业务装配层与 MCU 入口
-│   ├── common/                      # 共享纯 C11 算法（pid_controller.c / quintic_scurve.c）
+├── app/                             # Layer 3 业务装配层与 MCU 入口（算法统一复用 sdk::motion）
 │   ├── bend/                        # 弯曲指：bend_app.{hpp,cpp} + bend_app_bridge.{h,cpp} + main.c
 │   ├── wave/                        # 侧摆指：wave_app.{hpp,cpp} + wave_app_bridge.{h,cpp} + main.c
 │   └── master/                      # 主控板：master_app.{hpp,cpp} + master_app_bridge.{h,cpp} + admittance.c + app_freertos.c + main.c
@@ -25,7 +24,7 @@ new_low_3/
 ├── config/                          # 节点默认配置表与双扇区 Flash 持久化（board_config_store.{h,c}）
 ├── protocol/                        # 通信协议、OTA 共享契约（ota_shared.h）与统一错误码（low3_fault_codes.h）
 ├── modules/
-│   └── sdk/                         # [submodule] firmware-sdk（GitHub: Ms-rabbit/firmware-sdk, v0.2.0）
+│   └── sdk/                         # [submodule] firmware-sdk（GitHub: Ms-rabbit/firmware-sdk, v0.3.0，含 sdk::motion 通用算法）
 ├── target/
 │   ├── arm-cortex-m4f.cmake         # ARM Cortex-M4F 交叉编译工具链文件
 │   ├── ldscripts/                   # 6 份带 ASSERT 边界保护的链接脚本（boot / standalone / ota_app）

@@ -236,14 +236,14 @@ Status_t BendFingerApp::step1kHz(BendTelemetry *out_telemetry) noexcept {
     } else {
         /* 情况 C：正常闭环 —— 若有新目标，先以当前实测角 base_deg 为起点规划 S 曲线 */
         if (replan_pending_) {
-            (void)Low3_Scurve_Plan(&base_scurve_, base_deg, target_base_deg_, kDefaultMaxVelDegS,
-                                   kDefaultMaxAccDegS2);
+            (void)Sdk_Scurve_Plan(&base_scurve_, base_deg, target_base_deg_, kDefaultMaxVelDegS,
+                                  kDefaultMaxAccDegS2);
             replan_pending_ = false;
         }
         /* 按 1ms 步长推进 S 曲线，取出本周期平滑参考位置 ref_deg */
         float ref_deg = target_base_deg_;
         if (base_scurve_.is_planning) {
-            if (Low3_Scurve_Step(&base_scurve_, kStepDtS) == STATUS_OK) {
+            if (Sdk_Scurve_Step(&base_scurve_, kStepDtS) == STATUS_OK) {
                 ref_deg = base_scurve_.current_ref_pos;
             }
         }

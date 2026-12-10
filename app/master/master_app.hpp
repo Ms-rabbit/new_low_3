@@ -19,6 +19,7 @@
 #include "master_hw.h"
 #include "plat/base/status.h"
 #include "plat/sync/seq_lock.hpp"
+#include "sdk/motion/admittance_controller.h"
 #include "sdk/periph/pwm_fan.hpp"
 #include "sdk/periph/rgb_led.hpp"
 
@@ -162,7 +163,7 @@ private:
     Master_HwOps_t hw_{};
     void *hw_ctx_ = nullptr;
     AdmittanceParams adm_params_{};
-    AdmittanceState adm_[kBendJointCount]{};
+    Sdk_AdmittanceState_t adm_[kBendJointCount]{};
 
     PwmFanHwOps_t fan_hw_ops_{};
     RgbLedHwOps_t rgb_hw_ops_{};

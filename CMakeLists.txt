@@ -38,24 +38,6 @@ target_include_directories(low3_config
 )
 
 # -----------------------------------------------------------------------------
-# Layer 3 共享纯 C11 控制算法库（PID + 五次 S 曲线，PC 单测与 MCU 固件共用同一份源码）
-# -----------------------------------------------------------------------------
-add_library(low3_control_algo STATIC
-    app/common/pid_controller.c
-    app/common/quintic_scurve.c
-)
-target_include_directories(low3_control_algo
-    PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/app/common
-)
-target_link_libraries(low3_control_algo
-    PUBLIC
-        plat::base
-    PRIVATE
-        low3_internal_warnings
-)
-
-# -----------------------------------------------------------------------------
 # Layer 3 板级配置默认表与双扇区 Flash 持久化（复用 plat::storage）
 # -----------------------------------------------------------------------------
 add_library(low3_board_config STATIC
@@ -72,7 +54,7 @@ target_link_libraries(low3_board_config
 )
 
 # -----------------------------------------------------------------------------
-# Layer 3 业务装配库：low_finger_wave（装配 sdk::encoder / sdk::motor / sdk::temperature）
+# Layer 3 业务装配库：low_finger_wave（装配 sdk::encoder / sdk::motor / sdk::temperature / sdk::motion）
 # -----------------------------------------------------------------------------
 add_library(low3_wave_app STATIC
     app/wave/wave_app.cpp
@@ -86,7 +68,7 @@ target_link_libraries(low3_wave_app
     PUBLIC
         low3_config
         low3_board_config
-        low3_control_algo
+        sdk::motion
         sdk::encoder
         sdk::motor
         sdk::temperature
@@ -95,7 +77,7 @@ target_link_libraries(low3_wave_app
         low3_internal_warnings
 )
 
-# Layer 3 业务装配库：low_finger_bend（装配 sdk::encoder / sdk::temperature / 五次 S 曲线）
+# Layer 3 业务装配库：low_finger_bend（装配 sdk::encoder / sdk::temperature / sdk::motion）
 add_library(low3_bend_app STATIC
     app/bend/bend_app.cpp
     app/bend/bend_app_bridge.cpp
@@ -108,7 +90,7 @@ target_link_libraries(low3_bend_app
     PUBLIC
         low3_config
         low3_board_config
-        low3_control_algo
+        sdk::motion
         sdk::encoder
         sdk::temperature
         plat::base
@@ -116,7 +98,7 @@ target_link_libraries(low3_bend_app
         low3_internal_warnings
 )
 
-# Layer 3 业务装配库：low_master（装配 sdk::periph / plat::sync / 3 路导纳控制）
+# Layer 3 业务装配库：low_master（装配 sdk::periph / sdk::motion / plat::sync）
 add_library(low3_master_app STATIC
     app/master/master_app.cpp
     app/master/master_app_bridge.cpp
@@ -128,6 +110,7 @@ target_include_directories(low3_master_app
 target_link_libraries(low3_master_app
     PUBLIC
         low3_config
+        sdk::motion
         sdk::periph
         plat::sync
         plat::base

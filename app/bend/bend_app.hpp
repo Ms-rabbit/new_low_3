@@ -18,8 +18,8 @@
 #include "board_config.h"
 #include "low3_can_protocol.h"
 #include "plat/base/status.h"
-#include "quintic_scurve.h"
 #include "sdk/encoder/kth7823.hpp"
+#include "sdk/motion/quintic_scurve.h"
 #include "sdk/temperature/ntc_sensor.hpp"
 
 namespace low3::app {
@@ -110,7 +110,7 @@ private:
 
     sdk::encoder::Kth7823 encoder_;
     sdk::temperature::NtcSensor temp_sensor_;
-    Low3_QuinticScurve_t base_scurve_{};
+    Sdk_QuinticScurve_t base_scurve_{};
 
     BendStage stage_ = BendStage::kBase;
     float target_base_deg_ = 0.0f;

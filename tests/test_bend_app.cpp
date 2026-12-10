@@ -4,7 +4,7 @@
 #include <limits>
 
 #include "bend_app.hpp"
-#include "quintic_scurve.h"
+#include "sdk/motion/quintic_scurve.h"
 
 namespace {
 
@@ -93,11 +93,11 @@ TEST(Low3BendAppTest, StopsMotorOnKth7823SpiFault) {
 }
 
 TEST(Low3BendAppTest, QuinticScurveReachesTargetSmoothly) {
-    Low3_QuinticScurve_t sc{};
-    ASSERT_EQ(Low3_Scurve_Plan(&sc, 0.0f, 60.0f, 120.0f, 400.0f), STATUS_OK);
+    Sdk_QuinticScurve_t sc{};
+    ASSERT_EQ(Sdk_Scurve_Plan(&sc, 0.0f, 60.0f, 120.0f, 400.0f), STATUS_OK);
     EXPECT_TRUE(sc.is_planning);
     for (int i = 0; i < 2000 && sc.is_planning; ++i) {
-        ASSERT_EQ(Low3_Scurve_Step(&sc, 0.001f), STATUS_OK);
+        ASSERT_EQ(Sdk_Scurve_Step(&sc, 0.001f), STATUS_OK);
     }
     EXPECT_FALSE(sc.is_planning);
     EXPECT_NEAR(sc.current_ref_pos, 60.0f, 0.01f);

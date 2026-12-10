@@ -48,8 +48,6 @@ def check_layer3_redlines():
         "app/wave/wave_app.hpp", "app/wave/wave_app.cpp",
         "app/bend/bend_app.hpp", "app/bend/bend_app.cpp",
         "app/master/master_app.hpp", "app/master/master_app.cpp",
-        "app/common/pid_controller.h", "app/common/pid_controller.c",
-        "app/common/quintic_scurve.h", "app/common/quintic_scurve.c",
         "bootloader/boot_ota.h", "bootloader/boot_ota.c",
         "config/board_config.h", "config/board_defaults.c",
         "config/board_config_store.h", "config/board_config_store.c",

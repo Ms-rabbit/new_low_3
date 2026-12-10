@@ -186,7 +186,7 @@ WaveFingerApp::WaveFingerApp(const Low3_JointBoardConfig_t &cfg,
     pid_.lim_max_int = static_cast<float>(kMaxPwmDuty);
     pid_.sample_time_s = kDefaultSampleTimeS;
     pid_.is_angle = false;
-    (void)Low3_Pid_Init(&pid_);
+    (void)Sdk_Pid_Init(&pid_);
 
     const bool enc_ok = encoder_.init();
     const bool mot_ok = (motor_.init() == sdk::motor::InitResult::Success);
@@ -278,7 +278,7 @@ Status_t WaveFingerApp::step1kHz(WaveTelemetry *out_telemetry) noexcept {
         out_st = hw_.motor_set_output(hw_ctx_, 0U, 0U);
     } else {
         float cmd_f = 0.0f;
-        const Status_t pid_st = Low3_Pid_Update(&pid_, target_angle_deg_, current_deg, &cmd_f);
+        const Status_t pid_st = Sdk_Pid_Update(&pid_, target_angle_deg_, current_deg, &cmd_f);
         if (pid_st != STATUS_OK || !std::isfinite(cmd_f)) {
             (void)motor_.stop();
             motor_enabled_ = false;

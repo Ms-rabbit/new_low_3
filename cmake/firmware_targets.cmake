@@ -139,7 +139,7 @@ add_library(low_finger_wave_core OBJECT
 )
 target_compile_definitions(low_finger_wave_core PRIVATE USE_HAL_DRIVER STM32G431xx)
 target_include_directories(low_finger_wave_core PRIVATE ${WAVE_INCLUDE_DIRS})
-target_link_libraries(low_finger_wave_core PRIVATE low3_control_algo plat::base)
+target_link_libraries(low_finger_wave_core PRIVATE sdk::motion plat::base)
 
 foreach(WAVE_ID 4 5)
     # 1a. Standalone (0x08000000 直烧调试)
@@ -246,7 +246,7 @@ add_library(low_finger_bend_core OBJECT
 )
 target_compile_definitions(low_finger_bend_core PRIVATE USE_HAL_DRIVER STM32G431xx)
 target_include_directories(low_finger_bend_core PRIVATE ${BEND_INCLUDE_DIRS})
-target_link_libraries(low_finger_bend_core PRIVATE low3_control_algo plat::base)
+target_link_libraries(low_finger_bend_core PRIVATE sdk::motion plat::base)
 
 foreach(BEND_ID 1 2 3)
     # 2a. Standalone (0x08000000 直烧调试)

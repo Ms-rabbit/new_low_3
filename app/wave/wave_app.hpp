@@ -16,9 +16,9 @@
 
 #include "board_config.h"
 #include "low3_can_protocol.h"
-#include "pid_controller.h"
 #include "plat/base/status.h"
 #include "sdk/encoder/kth7823.hpp"
+#include "sdk/motion/pid_controller.h"
 #include "sdk/motor/pwm_motor_driver.hpp"
 #include "sdk/temperature/ntc_sensor.hpp"
 #include "wave_hw.h"
@@ -109,7 +109,7 @@ private:
     sdk::encoder::Kth7823 encoder_;
     sdk::motor::PwmMotorDriver motor_;
     sdk::temperature::NtcSensor temp_sensor_;
-    Low3_PidController_t pid_{};
+    Sdk_PidController_t pid_{};
 
     float target_angle_deg_ = 0.0f;
     uint16_t last_raw_temp_adc_ = 0U;
